@@ -1,4 +1,5 @@
 @import '@fontsource-variable/pixelify-sans/index.css';
+@import '@fontsource-variable/space-grotesk/index.css';
 
 :root {
   --fond: #121823;
@@ -35,7 +36,7 @@
   --rayon-petit: 5px;
   --ombre-pixel: 0 4px 0 var(--trait);
   --ombre: 0 4px 0 var(--trait), 0 14px 30px rgba(0, 0, 0, 0.35);
-  --police: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --police: 'Space Grotesk Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --police-pixel: 'Pixelify Sans Variable', ui-monospace, monospace;
   --ressort: cubic-bezier(0.34, 1.56, 0.64, 1);
   --h-entete: 3.6rem;
@@ -98,7 +99,9 @@ h2 {
 }
 
 h3 {
+  font-family: var(--police);
   font-size: 1.1rem;
+  text-shadow: 0 1px 0 var(--trait);
 }
 
 p {
@@ -226,7 +229,6 @@ table {
 }
 
 .symbole-texte {
-  font-family: var(--police-pixel);
   font-weight: 700;
 }
 
@@ -304,11 +306,10 @@ table {
   padding: 0.5rem 1.15rem;
   background: var(--b);
   color: var(--b-texte);
-  font-family: var(--police-pixel);
-  font-weight: 600;
-  font-size: 1.05rem;
+  font-weight: 700;
+  font-size: 1rem;
   line-height: 1.2;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-decoration: none;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
   cursor: pointer;
@@ -349,12 +350,12 @@ a.bouton:active {
 
 .bouton--petit {
   padding: 0.25rem 0.75rem;
-  font-size: 0.92rem;
+  font-size: 0.875rem;
 }
 
 .bouton--grand {
   padding: 0.7rem 1.6rem;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
 
 .bouton--secondaire {
@@ -489,7 +490,6 @@ a.bouton:active {
   padding: 0.05rem 0.45rem;
   border-radius: 4px;
   border: 1.5px solid var(--trait);
-  font-family: var(--police-pixel);
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.35;
@@ -609,8 +609,8 @@ a.bouton:active {
   position: relative;
   padding: 0.3rem 0.8rem;
   border-radius: var(--rayon-petit);
-  font-family: var(--police-pixel);
-  font-size: 1.05rem;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--discret) !important;
   transition:
     color 0.15s,
@@ -659,7 +659,6 @@ a.bouton:active {
 }
 
 .entete__file strong {
-  font-family: var(--police-pixel);
   color: var(--or);
 }
 
@@ -691,7 +690,6 @@ a.bouton:active {
 }
 
 .entete__elo {
-  font-family: var(--police-pixel);
   font-size: 0.95rem;
   color: var(--or);
   font-weight: 700;
@@ -708,7 +706,6 @@ a.bouton:active {
   background: repeating-linear-gradient(-45deg, var(--or) 0 12px, #e2a52a 12px 24px);
   color: var(--or-texte);
   text-align: center;
-  font-family: var(--police-pixel);
   font-size: 0.95rem;
   padding: 0.2rem;
   border-bottom: 2px solid var(--trait);
@@ -1157,7 +1154,6 @@ a.bouton:active {
 }
 
 .proposition__vs {
-  font-family: var(--police-pixel);
   color: var(--discret);
   font-size: 1.1rem;
 }
@@ -1322,6 +1318,7 @@ a.bouton:active {
 
 .carte--petite {
   --h: 3.5rem;
+  font-family: var(--police);
   border-width: 1.5px;
   border-radius: 0.55em;
 }
@@ -1515,8 +1512,7 @@ button.carte:disabled {
   border-radius: var(--rayon-petit);
   background: rgba(8, 12, 18, 0.75);
   color: var(--texte);
-  font-family: var(--police-pixel);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 700;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
   animation: pop 0.4s var(--ressort);
@@ -1695,11 +1691,10 @@ button.carte:disabled {
 .place {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
-    'avatar infos chrono'
-    'temps temps temps'
-    'dos dos dos';
+    'avatar infos'
+    'dos dos';
   align-items: center;
   column-gap: 0.65rem;
   min-width: 12.5rem;
@@ -1811,9 +1806,8 @@ button.carte:disabled {
 }
 
 .place__pseudo {
-  font-family: var(--police-pixel);
   font-weight: 600;
-  font-size: 1.05rem;
+  font-size: 1rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1839,16 +1833,19 @@ button.carte:disabled {
 }
 
 .place__elo {
-  font-family: var(--police-pixel);
   color: var(--or);
 }
 
+/* Chrono et jauge sont hors flux : le tour qui passe ne doit pas redimensionner les places. */
 .place__chrono {
-  grid-area: chrono;
+  position: absolute;
+  top: -0.95rem;
+  left: -0.7rem;
+  z-index: 4;
   display: grid;
   place-items: center;
-  min-width: 2.3rem;
-  height: 2.3rem;
+  min-width: 2.2rem;
+  height: 2.2rem;
   padding: 0 0.3rem;
   border-radius: 6px;
   border: 2px solid var(--trait);
@@ -1859,6 +1856,7 @@ button.carte:disabled {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 3px 0 var(--trait);
+  animation: pop 0.35s var(--ressort);
 }
 
 .place__chrono--urgent {
@@ -1875,9 +1873,11 @@ button.carte:disabled {
 }
 
 .place__temps {
-  grid-area: temps;
-  height: 6px;
-  margin-top: 0.45rem;
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: 2px;
+  height: 4px;
   background: rgba(0, 0, 0, 0.55);
   border-radius: 2px;
   overflow: hidden;
@@ -1945,9 +1945,8 @@ button.carte:disabled {
   border: 2px solid var(--trait);
   background: var(--creme);
   color: var(--noir-carte);
-  font-family: var(--police-pixel);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1rem;
   box-shadow: 0 3px 0 var(--trait);
   white-space: nowrap;
   --rouge-symbole: var(--rouge-carte);
@@ -2023,7 +2022,9 @@ button.carte:disabled {
 }
 
 .flash span {
-  font-size: 1.15rem;
+  font-family: var(--police);
+  font-weight: 600;
+  font-size: 1.1rem;
   color: var(--texte);
 }
 
@@ -2116,8 +2117,8 @@ button.carte:disabled {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-family: var(--police-pixel);
-  font-size: 1.05rem;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .partie__bandeau-actions {
@@ -2143,8 +2144,7 @@ button.carte:disabled {
   border-radius: 6px;
   background: var(--or);
   color: var(--or-texte);
-  font-family: var(--police-pixel);
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-weight: 700;
   white-space: nowrap;
   box-shadow:
@@ -2224,7 +2224,7 @@ button.carte:disabled {
     transform: translateY(-12%) rotate(4deg) rotateY(90deg) scale(1.05);
   }
   75% {
-    transform: translateY(2%) rotateY(-12deg) scale(1);
+    transform: rotateY(-12deg);
   }
   100% {
     transform: none;
@@ -2284,10 +2284,6 @@ button.carte:disabled {
   }
 }
 
-.ma-main--a-jouer .carte--grisee {
-  translate: 0 0.5rem;
-}
-
 .ma-main .carte--lancee {
   animation: lancer 0.3s ease-in forwards;
 }
@@ -2338,8 +2334,7 @@ button.carte:disabled {
   background: var(--creme);
   color: var(--noir-carte);
   --rouge-symbole: var(--rouge-carte);
-  font-family: var(--police-pixel);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 700;
   cursor: pointer;
   box-shadow:
@@ -2463,7 +2458,6 @@ button.carte:disabled {
 }
 
 .resultat-mene th {
-  font-family: var(--police-pixel);
   font-size: 1rem;
 }
 
@@ -2506,7 +2500,6 @@ button.carte:disabled {
 }
 
 .resultat-mene__melange {
-  font-family: var(--police-pixel);
   font-size: 1.1rem;
   animation: pulse 1s ease-in-out infinite;
 }
@@ -2737,7 +2730,6 @@ button.carte:disabled {
 
 .scores__objectif {
   text-align: center;
-  font-family: var(--police-pixel);
   font-size: 0.9rem;
   color: var(--discret);
 }
@@ -2775,10 +2767,6 @@ button.carte:disabled {
 .scores__historique td:nth-child(n + 3),
 .scores__historique th:nth-child(n + 3) {
   text-align: right;
-}
-
-.scores__historique td:nth-child(n + 3) {
-  font-family: var(--police-pixel);
 }
 
 .scores__ligne {
@@ -2833,10 +2821,6 @@ button.carte:disabled {
     opacity: 0;
     translate: -12px 0;
   }
-}
-
-.chat__message strong {
-  font-family: var(--police-pixel);
 }
 
 .chat__predefini {
@@ -2960,7 +2944,6 @@ button.carte:disabled {
   text-align: center;
   color: var(--texte);
   gap: 0.5rem;
-  font-family: var(--police-pixel);
   font-size: 1.1rem;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
 }
@@ -3012,7 +2995,6 @@ button.carte:disabled {
 }
 
 .salon__equipe {
-  font-family: var(--police-pixel);
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -3156,7 +3138,6 @@ button.carte:disabled {
 }
 
 .recherche strong {
-  font-family: var(--police-pixel);
   font-size: 1.1rem;
 }
 
@@ -3212,13 +3193,11 @@ button.carte:disabled {
 }
 
 .mini-classement strong {
-  font-family: var(--police-pixel);
   color: var(--or);
 }
 
 .mini-classement__rang {
   width: 1.6rem;
-  font-family: var(--police-pixel);
   color: var(--discret);
   font-weight: 700;
 }
@@ -3254,7 +3233,6 @@ button.carte:disabled {
 .ligne-partie__resultat {
   width: 5.4rem;
   flex-shrink: 0;
-  font-family: var(--police-pixel);
   font-weight: 700;
   font-size: 0.95rem;
 }
@@ -3285,7 +3263,6 @@ button.carte:disabled {
 }
 
 .ligne-partie__score {
-  font-family: var(--police-pixel);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -3293,7 +3270,6 @@ button.carte:disabled {
 .ligne-partie__elo {
   width: 3rem;
   text-align: right;
-  font-family: var(--police-pixel);
 }
 
 /* --- Connexion --- */
@@ -3386,7 +3362,6 @@ button.carte:disabled {
 }
 
 .graphique-elo__legende strong {
-  font-family: var(--police-pixel);
   color: var(--or);
 }
 
@@ -3419,7 +3394,6 @@ button.carte:disabled {
 }
 
 .tableau strong {
-  font-family: var(--police-pixel);
   color: var(--or);
 }
 
@@ -3440,7 +3414,6 @@ button.carte:disabled {
 
 .tableau__rang {
   width: 4rem;
-  font-family: var(--police-pixel);
   font-weight: 700;
 }
 
@@ -3518,7 +3491,6 @@ button.carte:disabled {
   border: 2px solid var(--trait);
   border-radius: var(--rayon-petit);
   padding: 0.45rem 1rem;
-  font-family: var(--police-pixel);
   font-size: 1.05rem;
   text-align: center;
   box-shadow: 0 3px 0 var(--trait);
