@@ -5,6 +5,7 @@ import { InvitationsDuo } from './composants/InvitationsDuo'
 import { ModaleProposition } from './composants/ModaleProposition'
 import { ModalePseudo } from './composants/ModalePseudo'
 import { Notifications } from './composants/Notifications'
+import { PiedDePage } from './composants/PiedDePage'
 import { useStore } from './store/store'
 
 export function MiseEnPage() {
@@ -51,6 +52,7 @@ export function MiseEnPage() {
       <main className={location.pathname === '/jeu' ? 'principal principal--jeu' : 'principal'}>
         <Outlet />
       </main>
+      {location.pathname !== '/jeu' && <PiedDePage />}
       <Notifications />
       <InvitationsDuo />
       <ModaleProposition />

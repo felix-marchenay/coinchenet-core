@@ -56,6 +56,8 @@ Réglages GitHub (*Settings → Secrets and variables → Actions*) :
 
 En développement, Vite relaie les chemins de l'API vers le serveur sur la même origine (`/auth/…`, `/ws`, `/moi`, `/joueurs…`, `/parties/…`, `/classement`, `/tables`, `/regles`, `/version`, `/sante`, `/pret`) : ils ne doivent jamais servir de routes au client. Les pages du client sont `/`, `/connexion`, `/jeu`, `/salon/:code`, `/profil/:id`, `/palmares`, `/partie/:id` et `/aide`.
 
+Les pages légales (`/confidentialite` et `/cgu`, avec les mentions légales) sont du HTML statique, lisible sans JavaScript : `confidentialite.html` et `cgu.html`, construits par Vite à côté de l'application et servis par Caddy (`try_files {path} {path}.html /index.html`). En développement : `/confidentialite.html` et `/cgu.html`.
+
 ## Architecture
 
 ```
