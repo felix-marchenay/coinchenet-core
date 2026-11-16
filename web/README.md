@@ -39,15 +39,22 @@ Sans Docker, avec Node 22 : `npm ci` puis `COINCHE_API=http://localhost:8080 npm
 
 ## Déploiement
 
-Le client est une application statique. Deux façons de la servir :
+En production, le client et l'API ont chacun leur domaine (`coinchenet.felixma.fr` et `api.coinchenet.felixma.fr`). Les deux sont servis par le Caddy de la stack de [coinchenet-core](https://github.com/felix-marchenay/coinchenet-core) (`deploy/`).
 
-**Sur le même domaine que l'API (recommandé).** La stack de production du serveur (`deploy/` de `coinchenet-core`) sert le client avec son Caddy : `make dist`, puis copier `dist/` dans `deploy/web` du serveur, ou pointer `COINCHE_WEB` vers ce dossier. Rien d'autre à configurer : cookies, CORS et WebSocket restent sur la même origine.
+**Déploiement continu.** À chaque merge sur `master`, la CI vérifie le client (types, lint, tests). Elle le construit ensuite avec `VITE_API_URL` et envoie l'archive au serveur. Là, `coinchenet-deployer web <commit>` la publie d'un bloc et garde les 5 dernières versions. Le retour en arrière est décrit dans le README de coinchenet-core.
 
-**Avec l'image Docker.** `make build` produit une image Caddy qui sert le client sur le port 8080, sans root, avec repli SPA et cache long sur `/assets/`. Elle s'utilise :
-- derrière le Caddy du serveur, en remplaçant le `file_server` du client par un `reverse_proxy` vers ce conteneur ;
-- ou seule, sur un sous-domaine (ex. `app.coinche.net` et `api.coinche.net`) : construire avec `make build VITE_API_URL=https://api.coinche.net` et régler côté serveur `COINCHE_URL_FRONT`, `COINCHE_ORIGINES` et `COINCHE_COOKIE_DOMAINE`.
+Réglages GitHub (*Settings → Secrets and variables → Actions*) :
 
-Les chemins de l'API (`/auth/…`, `/ws`, `/moi`, `/joueurs…`, `/parties/…`, `/classement`, `/tables`, `/regles`, `/version`, `/sante`, `/pret`) ne doivent jamais servir de routes au client, puisqu'ils partagent le domaine. Les pages du client sont `/`, `/connexion`, `/jeu`, `/salon/:code`, `/profil/:id`, `/palmares`, `/partie/:id` et `/aide`.
+| Nom | Type | Valeur |
+|-----|------|--------|
+| `DEPLOY_SSH_KEY` | secret | Clé privée de la CI, restreinte sur le serveur à `coinchenet-deployer web` |
+| `DEPLOY_HOST` | variable | Adresse du serveur |
+| `DEPLOY_KNOWN_HOSTS` | variable | Clé d'hôte du serveur (`<adresse> ssh-ed25519 …`) |
+| `VITE_API_URL` | variable | Adresse de l'API (`https://api.coinchenet.felixma.fr`) |
+
+**Avec l'image Docker.** Pour héberger le client ailleurs, `make build VITE_API_URL=https://…` produit une image Caddy. Elle sert le client sur le port 8080, sans root, avec repli SPA et cache long sur `/assets/`. Côté serveur, `COINCHE_URL_FRONT` et `COINCHE_ORIGINES` doivent désigner le domaine du client.
+
+En développement, Vite relaie les chemins de l'API vers le serveur sur la même origine (`/auth/…`, `/ws`, `/moi`, `/joueurs…`, `/parties/…`, `/classement`, `/tables`, `/regles`, `/version`, `/sante`, `/pret`) : ils ne doivent jamais servir de routes au client. Les pages du client sont `/`, `/connexion`, `/jeu`, `/salon/:code`, `/profil/:id`, `/palmares`, `/partie/:id` et `/aide`.
 
 ## Architecture
 
