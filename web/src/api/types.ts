@@ -401,6 +401,16 @@ export interface PageParties {
   suivant?: string
 }
 
+/** Partie terminée, avec les scores cumulés après chaque mène. */
+export interface PartieJouee extends ResumePartie {
+  menes: Scores[]
+}
+
+export interface PagePartiesJouees {
+  parties: PartieJouee[]
+  suivant?: string
+}
+
 export interface PointElo {
   partie: string
   date: string

@@ -44,6 +44,7 @@ export function Entete() {
           </NavLink>
         )}
         <NavLink to="/palmares">Palmarès</NavLink>
+        <NavLink to="/top-flop">Top / Flop</NavLink>
         <NavLink to="/aide">Règles</NavLink>
       </nav>
       <IndicateurFile />
