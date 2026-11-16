@@ -5,11 +5,10 @@ import { equipeDe } from '../jeu/sieges'
 
 interface Props {
   messages: MessageChat[]
-  libre: boolean
   onEnvoyer?: (m: { texte: string } | { message: string }) => void
 }
 
-export function Chat({ messages, libre, onEnvoyer }: Props) {
+export function Chat({ messages, onEnvoyer }: Props) {
   const [texte, setTexte] = useState('')
   const fin = useRef<HTMLDivElement>(null)
 
@@ -47,22 +46,18 @@ export function Chat({ messages, libre, onEnvoyer }: Props) {
               </button>
             ))}
           </div>
-          {libre ? (
-            <form className="chat__saisie" onSubmit={envoyer}>
-              <input
-                value={texte}
-                onChange={(e) => setTexte(e.target.value)}
-                maxLength={500}
-                placeholder="Votre message…"
-                aria-label="Message"
-              />
-              <button type="submit" className="bouton bouton--petit" disabled={!texte.trim()}>
-                Envoyer
-              </button>
-            </form>
-          ) : (
-            <p className="discret">Entre joueurs de la file, seuls les messages prédéfinis sont autorisés.</p>
-          )}
+          <form className="chat__saisie" onSubmit={envoyer}>
+            <input
+              value={texte}
+              onChange={(e) => setTexte(e.target.value)}
+              maxLength={500}
+              placeholder="Votre message…"
+              aria-label="Message"
+            />
+            <button type="submit" className="bouton bouton--petit" disabled={!texte.trim()}>
+              Envoyer
+            </button>
+          </form>
         </>
       )}
     </section>

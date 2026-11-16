@@ -208,7 +208,7 @@ export function Salon({ partie }: { partie: EtatPartie }) {
           {jeSuisCreateur && <span className="discret">Complétez les sièges vides avec des bots pour jouer à moins de quatre.</span>}
         </div>
       </div>
-      <Chat messages={chat} libre onEnvoyer={(m) => envoyer('partie.chat', m)} />
+      <Chat messages={chat} onEnvoyer={(m) => envoyer('partie.chat', m)} />
     </div>
   )
 }

@@ -246,7 +246,7 @@ function Lecteur({ replay, perspective }: { replay: Replay; perspective: number 
             ))}
           </ol>
         </section>
-        {partie.chat.length > 0 && <Chat messages={chat} libre={false} />}
+        {partie.chat.length > 0 && <Chat messages={chat} />}
       </aside>
     </div>
   )
