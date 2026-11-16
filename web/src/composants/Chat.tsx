@@ -61,7 +61,7 @@ export function Chat({ messages, libre, onEnvoyer }: Props) {
               </button>
             </form>
           ) : (
-            <p className="discret">En partie classée, seuls les messages prédéfinis sont autorisés.</p>
+            <p className="discret">Entre joueurs de la file, seuls les messages prédéfinis sont autorisés.</p>
           )}
         </>
       )}

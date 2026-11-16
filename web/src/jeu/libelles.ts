@@ -1,4 +1,4 @@
-import type { Atout, Contrat, Decompte, Distribution, Enchere, Equipe, MessageChat, StatutSiege } from '../api/types'
+import type { Atout, Contrat, Decompte, Distribution, Enchere, Equipe, MessageChat, StatutSiege, TypeTable } from '../api/types'
 import { SYMBOLES, estCouleur } from './cartes'
 
 export const NOMS_ATOUTS: Record<Atout, string> = {
@@ -78,6 +78,12 @@ export const DISTRIBUTIONS: Record<Distribution, string> = {
 }
 
 export const libelleDelai = (s: number) => (s === 0 ? 'Sans limite' : `${s} s par action`)
+
+export const TYPES_TABLE: Record<TypeTable, string> = {
+  classee: 'Classée',
+  privee: 'Privée',
+  avec_bots: 'Avec bots',
+}
 
 export const nomEquipe = (e: Equipe) => (e === 0 ? 'Équipe A' : 'Équipe B')
 

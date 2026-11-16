@@ -44,6 +44,7 @@ export function Aide() {
       <ul>
         <li>Seules les parties classées comptent. Chacun démarre à {elo.initial} d’ELO.</li>
         <li>Vous entrez au palmarès après {elo.seuil_classement} parties classées.</li>
+        <li>Faute d’adversaires, un bot rejoint votre table toutes les 5 s jusqu’à la compléter. Une partie avec bots ne compte pas pour l’ELO.</li>
         <li>Chaque action doit être jouée dans le temps imparti ; après deux dépassements d’affilée, un bot joue pour vous jusqu’à votre retour.</li>
         <li>Un joueur déconnecté a 3 minutes pour revenir, sinon son équipe perd par forfait. Abandonner coûte une pénalité de {elo.penalite_abandon} points d’ELO ; votre partenaire, lui, ne perd rien.</li>
       </ul>

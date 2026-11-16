@@ -13,7 +13,7 @@ export type Phase = 'encheres' | 'jeu' | 'terminee'
 export type ActionEnchere = 'passe' | 'annonce' | 'coinche' | 'surcoinche'
 export type Decompte = 'faits-et-contrat' | 'contrat-seul'
 export type Distribution = 'traditionnelle' | 'aleatoire'
-export type TypeTable = 'classee' | 'privee'
+export type TypeTable = 'classee' | 'privee' | 'avec_bots'
 export type StatutTable = 'attente' | 'en_cours' | 'terminee'
 export type StatutSiege = 'connecte' | 'deconnecte' | 'absent' | 'bot' | 'abandon'
 export type CauseFin = 'score' | 'forfait'
@@ -252,8 +252,9 @@ export interface MsgFileQuittee {
 export interface MsgFileTrouvee {
   proposition: string
   expire_le: string
-  equipe_a: [JoueurTable, JoueurTable]
-  equipe_b: [JoueurTable, JoueurTable]
+  /** null : siège tenu par un bot, la partie ne compte alors pas pour l'ELO. */
+  equipe_a: [JoueurTable | null, JoueurTable | null]
+  equipe_b: [JoueurTable | null, JoueurTable | null]
 }
 
 export interface MsgFileAcceptation {
