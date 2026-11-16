@@ -343,11 +343,18 @@ func (m *Moteur) etat(j table.Joueur, e *Effets) {
 			}
 		}
 		e.notifier(j.ID, MsgRejointe, msg)
-		return
-	}
-	if p := m.propositionDe(j.ID); p != nil {
+	} else if p := m.propositionDe(j.ID); p != nil {
 		e.notifier(j.ID, MsgTrouvee, p.trouvee())
 		e.notifier(j.ID, MsgAcceptation, MessageAcceptation{Proposition: p.ID, Acceptes: p.acceptes()})
+	}
+	for _, inv := range m.Etat.Invitations {
+		msg := MessageInvitation{Invitation: inv.ID, De: inv.De, A: inv.A, ExpireLe: inv.ExpireLe}
+		switch j.ID {
+		case inv.A.ID:
+			e.notifier(j.ID, MsgInvitation, msg)
+		case inv.De.ID:
+			e.notifier(j.ID, MsgEnvoyee, msg)
+		}
 	}
 }
 
