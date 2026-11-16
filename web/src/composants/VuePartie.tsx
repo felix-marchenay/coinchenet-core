@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { Carte as TCarte, DonneesEnchere, Enchere, EtatTable, VueMene } from '../api/types'
+import { TYPES_TABLE } from '../jeu/libelles'
 import type { EtatPartie } from '../jeu/partie'
 import { equipeDe, siegesEquipe, SIEGES } from '../jeu/sieges'
 import { useStore } from '../store/store'
@@ -170,7 +171,7 @@ function FinDePartie({ table }: { table: EtatTable }) {
             <Link to={`/partie/${table.table}`} className="bouton bouton--secondaire" onClick={() => oublierPartie()}>
               Revoir la partie
             </Link>
-            {table.type === 'classee' && (
+            {table.type !== 'privee' && (
               <button
                 type="button"
                 className="bouton bouton--secondaire"
@@ -179,7 +180,7 @@ function FinDePartie({ table }: { table: EtatTable }) {
                   quitter('/')
                 }}
               >
-                Rejouer en classé
+                {table.type === 'classee' ? 'Rejouer en classé' : 'Rejouer'}
               </button>
             )}
             <button type="button" className="bouton" onClick={() => quitter('/')}>
@@ -341,7 +342,7 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
     <div className="partie">
       <div className="partie__principal">
         <div className="partie__bandeau">
-          <span className={`badge badge--${table.type}`}>{table.type === 'classee' ? 'Classée' : 'Privée'}</span>
+          <span className={`badge badge--${table.type}`}>{TYPES_TABLE[table.type]}</span>
           {mene && <span>Mène {mene.numero}</span>}
           <span className="partie__bandeau-actions">
             {mene && mene.plis.length > 0 && (

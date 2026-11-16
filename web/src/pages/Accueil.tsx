@@ -39,6 +39,10 @@ function PartieClassee() {
         Quatre joueurs de niveau proche, équipes équilibrées. {classees.regles.objectif} points, distribution aléatoire,{' '}
         {classees.delai_action} s par action. Seules ces parties comptent pour l’ELO.
       </p>
+      <p className="discret">
+        Personne en ligne ? Un bot rejoint votre table toutes les 5 s : la partie part au plus tard 15 s après votre arrivée,
+        sans compter pour l’ELO.
+      </p>
       {file.statut === 'en_file' ? (
         <div className="recherche">
           <span className="pastille pastille--pulse" />

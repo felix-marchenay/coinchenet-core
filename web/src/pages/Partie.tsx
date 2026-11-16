@@ -5,7 +5,7 @@ import type { Replay, ResumePartie } from '../api/types'
 import { Chat } from '../composants/Chat'
 import { LibelleContrat } from '../composants/Symbole'
 import { Tapis, type InfosPlace } from '../composants/Tapis'
-import { DECOMPTES, DISTRIBUTIONS, libelleDelai, nomEquipe } from '../jeu/libelles'
+import { DECOMPTES, DISTRIBUTIONS, libelleDelai, nomEquipe, TYPES_TABLE } from '../jeu/libelles'
 import { rejouer, type ImageReplay, type PartieRejouee } from '../jeu/replay'
 import { equipeDe, SIEGES } from '../jeu/sieges'
 import { useStore } from '../store/store'
@@ -23,7 +23,7 @@ function Resume({ partie }: { partie: ResumePartie }) {
   return (
     <section className="carte-panneau">
       <div className="titre-page">
-        <h1>Partie {partie.type === 'classee' ? 'classée' : 'privée'}</h1>
+        <h1>Partie {TYPES_TABLE[partie.type].toLowerCase()}</h1>
         <span className={`badge badge--${partie.statut}`}>
           {partie.statut === 'terminee' ? 'Terminée' : partie.statut === 'annulee' ? 'Annulée' : 'En cours'}
         </span>

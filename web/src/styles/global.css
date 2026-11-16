@@ -524,7 +524,8 @@ a.bouton:active {
   color: #ffd27a;
 }
 
-.badge--bot {
+.badge--bot,
+.badge--avec_bots {
   background: #22345a;
   color: #a9c6ff;
 }

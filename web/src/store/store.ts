@@ -233,7 +233,8 @@ function recevoir(m: MessageServeur) {
         file: { statut: 'hors' },
         proposition: {
           ...m.data,
-          acceptes: 0,
+          // Les bots acceptent d'office.
+          acceptes: [...m.data.equipe_a, ...m.data.equipe_b].filter((j) => j === null).length,
           jaiAccepte: s.proposition?.proposition === m.data.proposition && s.proposition.jaiAccepte,
         },
       }))

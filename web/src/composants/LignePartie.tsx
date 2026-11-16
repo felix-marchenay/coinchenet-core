@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { ResumePartie } from '../api/types'
+import { TYPES_TABLE } from '../jeu/libelles'
 import { equipeDe } from '../jeu/sieges'
 import { dateLisible } from '../outils/temps'
 
@@ -25,7 +26,7 @@ export function LignePartie({ partie, joueur }: { partie: ResumePartie; joueur: 
             {partenaire && <>avec {partenaire.pseudo} </>}contre {adversaires.map((a) => a.pseudo).join(' & ')}
           </span>
           <small className="discret">
-            {partie.type === 'classee' ? 'Classée' : 'Privée'} · {dateLisible(partie.debut)}
+            {TYPES_TABLE[partie.type]} · {dateLisible(partie.debut)}
             {partie.cause === 'forfait' && ' · forfait'}
           </small>
         </span>
