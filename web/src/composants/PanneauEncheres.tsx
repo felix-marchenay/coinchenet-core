@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Atout, DonneesEnchere, OptionsEnchere } from '../api/types'
-import { ATOUTS, libelleValeur, NOMS_ATOUTS, symboleAtout, VALEURS_ANNONCE } from '../jeu/libelles'
-import { estCouleur, estRouge } from '../jeu/cartes'
+import { ATOUTS, libelleValeur, NOMS_ATOUTS, VALEURS_ANNONCE } from '../jeu/libelles'
+import { SymboleAtout } from './Symbole'
 
 interface Props {
   options: OptionsEnchere
@@ -38,16 +38,12 @@ export function PanneauEncheres({ options, onEncherir, desactive }: Props) {
                 key={a}
                 type="button"
                 title={NOMS_ATOUTS[a]}
-                className={[
-                  'jeton-enchere',
-                  'jeton-enchere--atout',
-                  estCouleur(a) && estRouge(a) ? 'rouge' : '',
-                  atout === a ? 'jeton-enchere--choisi' : '',
-                ].join(' ')}
+                aria-label={NOMS_ATOUTS[a]}
+                className={['jeton-enchere', 'jeton-enchere--atout', atout === a ? 'jeton-enchere--choisi' : ''].join(' ')}
                 onClick={() => setAtout(a)}
                 disabled={desactive}
               >
-                {symboleAtout(a)}
+                <SymboleAtout atout={a} />
               </button>
             ))}
           </div>
@@ -66,16 +62,22 @@ export function PanneauEncheres({ options, onEncherir, desactive }: Props) {
             disabled={desactive || valeurChoisie === undefined || !atout}
             onClick={() => valeurChoisie !== undefined && atout && onEncherir({ action: 'annonce', valeur: valeurChoisie, atout })}
           >
-            {valeurChoisie !== undefined && atout ? `Annoncer ${libelleValeur(valeurChoisie)} ${symboleAtout(atout)}` : 'Annoncer'}
+            {valeurChoisie !== undefined && atout ? (
+              <>
+                Annoncer {libelleValeur(valeurChoisie)} <SymboleAtout atout={atout} />
+              </>
+            ) : (
+              'Annoncer'
+            )}
           </button>
         )}
         {options.coinche && (
-          <button type="button" className="bouton bouton--danger" onClick={() => onEncherir({ action: 'coinche' })} disabled={desactive}>
+          <button type="button" className="bouton bouton--danger bouton--tentant" onClick={() => onEncherir({ action: 'coinche' })} disabled={desactive}>
             Coincher
           </button>
         )}
         {options.surcoinche && (
-          <button type="button" className="bouton bouton--danger" onClick={() => onEncherir({ action: 'surcoinche' })} disabled={desactive}>
+          <button type="button" className="bouton bouton--danger bouton--tentant" onClick={() => onEncherir({ action: 'surcoinche' })} disabled={desactive}>
             Surcoincher
           </button>
         )}

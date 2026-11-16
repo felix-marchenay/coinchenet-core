@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { Carte as TCarte, CarteJouee, Enchere, StatutSiege } from '../api/types'
 import { libelleEnchere, STATUTS_SIEGE } from '../jeu/libelles'
 import { equipeDe, position, SIEGES } from '../jeu/sieges'
 import { duree, secondesRestantes, useMaintenant } from '../outils/temps'
 import { Carte } from './Carte'
+import { LibelleEnchere } from './Symbole'
 
 export interface InfosPlace {
   pseudo: string
@@ -15,6 +16,8 @@ export interface InfosPlace {
   preneur?: boolean
   aLaMain?: boolean
   echeance?: string
+  /** Temps de réflexion total, pour la jauge du joueur qui a la main. */
+  delai?: number
   enchere?: Enchere
   belote?: 'belote' | 'rebelote'
   nbCartes?: number
@@ -29,10 +32,21 @@ interface Props {
   places: (InfosPlace | null)[]
   pli: CarteJouee[]
   gagnantPli?: number
+  /** Le pli part vers son gagnant. */
+  ramasse?: boolean
   /** Contenu affiché au centre à la place du pli (résultat de mène…). */
   centre?: ReactNode
   /** Information sur le contrat, au-dessus du pli. */
   annonce?: ReactNode
+  /** Effet passager affiché par-dessus le tapis (annonce du contrat, coinche…). */
+  surimpression?: ReactNode
+}
+
+/** Légère inclinaison propre à chaque carte, stable d'un rendu à l'autre. */
+function inclinaison(carte: string): number {
+  let h = 0
+  for (const c of carte) h = (h * 31 + c.charCodeAt(0)) % 997
+  return (h % 13) - 6
 }
 
 function Place({ siege, infos }: { siege: number; infos: InfosPlace }) {
@@ -42,7 +56,9 @@ function Place({ siege, infos }: { siege: number; infos: InfosPlace }) {
   const equipe = equipeDe(siege)
   const classes = ['place', `place--equipe-${equipe === 0 ? 'a' : 'b'}`]
   if (infos.aLaMain) classes.push('place--active')
+  if (infos.moi) classes.push('place--moi')
   if (infos.statut && infos.statut !== 'connecte' && infos.statut !== 'bot') classes.push('place--alerte')
+  const urgent = restant !== undefined && restant <= 5
 
   return (
     <div className={classes.join(' ')}>
@@ -60,9 +76,13 @@ function Place({ siege, infos }: { siege: number; infos: InfosPlace }) {
           {infos.moi && <span className="discret"> (vous)</span>}
         </div>
         <div className="place__details">
-          {infos.elo !== undefined && !infos.bot && <span>{infos.elo}</span>}
+          {infos.elo !== undefined && !infos.bot && <span className="place__elo">{infos.elo}</span>}
           {infos.preneur && <span className="badge badge--preneur">Preneur</span>}
-          {infos.belote && <span className="badge badge--belote">{infos.belote === 'belote' ? 'Belote' : 'Rebelote'}</span>}
+          {infos.belote && (
+            <span key={infos.belote} className="badge badge--belote">
+              {infos.belote === 'belote' ? 'Belote' : 'Rebelote'}
+            </span>
+          )}
           {infos.statut && infos.statut !== 'connecte' && (
             <span className={`badge badge--${infos.statut}`}>
               {STATUTS_SIEGE[infos.statut]}
@@ -71,9 +91,23 @@ function Place({ siege, infos }: { siege: number; infos: InfosPlace }) {
           )}
         </div>
       </div>
-      {restant !== undefined && <div className={`place__chrono ${restant <= 5 ? 'place__chrono--urgent' : ''}`}>{restant}</div>}
+      {restant !== undefined && (
+        <div key={urgent ? restant : 'calme'} className={`place__chrono ${urgent ? 'place__chrono--urgent' : ''}`}>
+          {restant}
+        </div>
+      )}
+      {restant !== undefined && infos.delai ? (
+        <div className="place__temps" aria-hidden="true">
+          <div
+            className={`place__temps-barre ${urgent ? 'place__temps-barre--urgent' : ''}`}
+            style={{ width: `${Math.min(100, (restant / infos.delai) * 100)}%` }}
+          />
+        </div>
+      ) : null}
       {infos.enchere && (
-        <div className={`bulle bulle--${infos.enchere.action}`}>{libelleEnchere(infos.enchere)}</div>
+        <div key={libelleEnchere(infos.enchere)} className={`bulle bulle--${infos.enchere.action}`}>
+          <LibelleEnchere enchere={infos.enchere} />
+        </div>
       )}
       {infos.main && infos.main.length > 0 && (
         <div className="place__main-visible">
@@ -83,9 +117,9 @@ function Place({ siege, infos }: { siege: number; infos: InfosPlace }) {
         </div>
       )}
       {!infos.main && !infos.moi && infos.nbCartes !== undefined && infos.nbCartes > 0 && (
-        <div className="place__dos" aria-label={`${infos.nbCartes} cartes`}>
+        <div className="place__dos" aria-label={`${infos.nbCartes} cartes`} style={{ '--n': infos.nbCartes } as CSSProperties}>
           {Array.from({ length: infos.nbCartes }, (_, i) => (
-            <Carte key={i} cachee taille="petite" />
+            <Carte key={i} cachee taille="petite" style={{ '--i': i } as CSSProperties} />
           ))}
         </div>
       )}
@@ -93,7 +127,9 @@ function Place({ siege, infos }: { siege: number; infos: InfosPlace }) {
   )
 }
 
-export function Tapis({ bas, places, pli, gagnantPli, centre, annonce }: Props) {
+export function Tapis({ bas, places, pli, gagnantPli, ramasse, centre, annonce, surimpression }: Props) {
+  const classesPli = ['pli']
+  if (ramasse && gagnantPli !== undefined) classesPli.push('pli--ramasse', `pli--vers-${position(gagnantPli, bas)}`)
   return (
     <div className="tapis">
       {SIEGES.map((s) => {
@@ -107,15 +143,20 @@ export function Tapis({ bas, places, pli, gagnantPli, centre, annonce }: Props) 
       <div className="tapis__centre">
         {annonce && <div className="tapis__annonce">{annonce}</div>}
         {centre ?? (
-          <div className="pli">
+          <div className={classesPli.join(' ')}>
             {pli.map((cj) => (
-              <div key={cj.carte} className={`pli__carte pli__carte--${position(cj.siege, bas)}`}>
+              <div
+                key={cj.carte}
+                className={`pli__carte pli__carte--${position(cj.siege, bas)} ${gagnantPli === cj.siege ? 'pli__carte--gagnante' : ''}`}
+                style={{ '--r': `${inclinaison(cj.carte)}deg` } as CSSProperties}
+              >
                 <Carte carte={cj.carte} gagnante={gagnantPli === cj.siege} />
               </div>
             ))}
           </div>
         )}
       </div>
+      {surimpression && <div className="tapis__surimpression">{surimpression}</div>}
     </div>
   )
 }

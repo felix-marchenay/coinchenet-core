@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router'
 import { useStore } from '../store/store'
 import { duree, useMaintenant } from '../outils/temps'
+import { Symbole } from './Symbole'
 
 function IndicateurFile() {
   const file = useStore((s) => s.file)
@@ -28,7 +29,10 @@ export function Entete() {
   return (
     <header className="entete">
       <Link to="/" className="entete__logo">
-        <span className="entete__pique">♠</span> Coinchenet
+        <span className="entete__pique" aria-hidden="true">
+          <Symbole couleur="pique" />
+        </span>
+        Coinchenet
       </Link>
       <nav className="entete__nav">
         <NavLink to="/" end>

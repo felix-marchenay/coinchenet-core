@@ -6,9 +6,10 @@ interface Props {
   actions?: ReactNode
   onFermer?: () => void
   large?: boolean
+  className?: string
 }
 
-export function Modale({ titre, children, actions, onFermer, large }: Props) {
+export function Modale({ titre, children, actions, onFermer, large, className = '' }: Props) {
   useEffect(() => {
     if (!onFermer) return
     const touche = (e: KeyboardEvent) => e.key === 'Escape' && onFermer()
@@ -19,7 +20,7 @@ export function Modale({ titre, children, actions, onFermer, large }: Props) {
   return (
     <div className="modale__fond" onClick={onFermer}>
       <div
-        className={`modale ${large ? 'modale--large' : ''}`}
+        className={`modale ${large ? 'modale--large' : ''} ${className}`}
         role="dialog"
         aria-modal="true"
         aria-label={titre}

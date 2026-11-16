@@ -2,36 +2,71 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { Carte as TCarte, DonneesEnchere, Enchere, EtatTable, VueMene } from '../api/types'
 import type { EtatPartie } from '../jeu/partie'
-import { libelleContrat } from '../jeu/libelles'
 import { equipeDe, siegesEquipe, SIEGES } from '../jeu/sieges'
 import { useStore } from '../store/store'
 import { secondesRestantes, useMaintenant } from '../outils/temps'
 import { Carte } from './Carte'
 import { Chat } from './Chat'
+import { Confettis } from './Effets'
 import { MaMain } from './MaMain'
 import { Modale } from './Modale'
 import { PanneauEncheres } from './PanneauEncheres'
 import { Scores } from './Scores'
+import { LibelleContrat } from './Symbole'
 import { Tapis, type InfosPlace } from './Tapis'
 
-const DUREE_PLI = 1600
+const DEBUT_RAMASSE = 1000
+const DUREE_PLI = 1550
 
-/** Le pli à montrer au centre : le pli en cours, ou le dernier pli complet pendant un court instant. */
+/**
+ * Le pli à montrer au centre. Un pli complet reste affiché un court instant, le temps de voir qui
+ * l'emporte puis de le ramasser vers son gagnant, même si l'entame suivante est déjà jouée.
+ */
 function usePliAffiche(mene: VueMene | undefined) {
   const cle = mene ? `${mene.numero}-${mene.plis.length}` : ''
-  const [cleMasquee, setCleMasquee] = useState('')
+  const [etape, setEtape] = useState({ cle: '', fini: false })
   useEffect(() => {
-    if (!cle.endsWith('-0')) {
-      const id = setTimeout(() => setCleMasquee(cle), DUREE_PLI)
-      return () => clearTimeout(id)
+    if (cle.endsWith('-0')) return
+    const ramasse = setTimeout(() => setEtape({ cle, fini: false }), DEBUT_RAMASSE)
+    const fin = setTimeout(() => setEtape({ cle, fini: true }), DUREE_PLI)
+    return () => {
+      clearTimeout(ramasse)
+      clearTimeout(fin)
     }
   }, [cle])
 
   if (!mene) return { cartes: [], fini: true }
-  if (mene.pli_en_cours.cartes.length > 0) return { cartes: mene.pli_en_cours.cartes, fini: false }
   const dernier = mene.plis[mene.plis.length - 1]
-  if (dernier && cleMasquee !== cle) return { cartes: dernier.cartes, gagnant: dernier.gagnant, fini: false }
+  const courante = etape.cle === cle
+  if (dernier && !(courante && etape.fini)) {
+    return { cartes: dernier.cartes, gagnant: dernier.gagnant, ramasse: courante, fini: false }
+  }
+  if (mene.pli_en_cours.cartes.length > 0) return { cartes: mene.pli_en_cours.cartes, fini: false }
   return { cartes: [], fini: true }
+}
+
+/** Annonce passagère au centre du tapis : coinche, surcoinche, puis contrat retenu. */
+function Surimpression({ table, mene }: { table: EtatTable; mene: VueMene | undefined }) {
+  if (!mene) return null
+  if (mene.phase === 'encheres') {
+    const derniere = mene.encheres[mene.encheres.length - 1]
+    if (derniere?.action !== 'coinche' && derniere?.action !== 'surcoinche') return null
+    return (
+      <div key={`${mene.numero}-${derniere.action}`} className={`flash flash--${derniere.action}`}>
+        <strong>{derniere.action === 'coinche' ? 'Coinche !' : 'Surcoinche !'}</strong>
+        <span>{nomDe(table, derniere.siege)}</span>
+      </div>
+    )
+  }
+  if (mene.phase !== 'jeu' || !mene.contrat || mene.plis.length > 0 || mene.pli_en_cours.cartes.length > 0) return null
+  return (
+    <div key={`${mene.numero}-contrat`} className="flash flash--contrat">
+      <strong>
+        <LibelleContrat contrat={mene.contrat} multiplicateur={mene.multiplicateur} />
+      </strong>
+      <span>pour {nomDe(table, mene.preneur)}</span>
+    </div>
+  )
 }
 
 /** Bloque une action le temps que le serveur réponde, pour éviter les doubles clics. */
@@ -64,16 +99,17 @@ function ResultatDeMene({ table }: { table: EtatTable }) {
     return (
       <div className="resultat-mene">
         <h3>Tout le monde a passé</h3>
-        <p>Nouvelle donne…</p>
+        <p className="resultat-mene__melange">Nouvelle donne…</p>
       </div>
     )
   }
   const preneurNous = equipeDe(r.preneur) === nous
   return (
     <div className={`resultat-mene ${r.reussi === preneurNous ? 'resultat-mene--gagne' : 'resultat-mene--perdu'}`}>
+      <div className="resultat-mene__tampon">{r.reussi ? 'Réussi' : 'Chuté'}</div>
       <h3>
-        {r.contrat && libelleContrat(r.contrat, r.multiplicateur)} par {nomDe(table, r.preneur)} :{' '}
-        {r.reussi ? 'réussi' : 'chuté'}
+        {r.contrat && <LibelleContrat contrat={r.contrat} multiplicateur={r.multiplicateur} />}{' '}
+        <span className="discret">par {nomDe(table, r.preneur)}</span>
       </h3>
       <table>
         <thead>
@@ -124,58 +160,70 @@ function FinDePartie({ table }: { table: EtatTable }) {
   }
 
   return (
-    <Modale
-      titre={moi === undefined ? `Victoire de l’équipe ${fin.gagnante === 0 ? 'A' : 'B'}` : victoire ? 'Victoire !' : 'Défaite'}
-      actions={
-        <>
-          <Link to={`/partie/${table.table}`} className="bouton bouton--secondaire" onClick={() => oublierPartie()}>
-            Revoir la partie
-          </Link>
-          {table.type === 'classee' && (
-            <button
-              type="button"
-              className="bouton bouton--secondaire"
-              onClick={() => {
-                envoyer('file.rejoindre')
-                quitter('/')
-              }}
-            >
-              Rejouer en classé
+    <>
+      {victoire && <Confettis />}
+      <Modale
+        titre={moi === undefined ? `Victoire de l’équipe ${fin.gagnante === 0 ? 'A' : 'B'}` : victoire ? 'Victoire !' : 'Défaite'}
+        className={moi === undefined ? '' : victoire ? 'modale--victoire' : 'modale--defaite'}
+        actions={
+          <>
+            <Link to={`/partie/${table.table}`} className="bouton bouton--secondaire" onClick={() => oublierPartie()}>
+              Revoir la partie
+            </Link>
+            {table.type === 'classee' && (
+              <button
+                type="button"
+                className="bouton bouton--secondaire"
+                onClick={() => {
+                  envoyer('file.rejoindre')
+                  quitter('/')
+                }}
+              >
+                Rejouer en classé
+              </button>
+            )}
+            <button type="button" className="bouton" onClick={() => quitter('/')}>
+              Retour à l’accueil
             </button>
-          )}
-          <button type="button" className="bouton" onClick={() => quitter('/')}>
-            Retour à l’accueil
-          </button>
-        </>
-      }
-    >
-      <p className="fin__scores">
-        <span>Nous {fin.scores[nous]}</span> — <span>Eux {fin.scores[1 - nous]}</span>
-      </p>
-      {fin.cause === 'forfait' && <p className="centre discret">Partie terminée par forfait.</p>}
-      {fin.elo && fin.elo.length > 0 && (
-        <table className="tableau">
-          <thead>
-            <tr>
-              <th>Joueur</th>
-              <th>ELO</th>
-              <th>Variation</th>
-            </tr>
-          </thead>
-          <tbody>
-            {fin.elo.map((v) => (
-              <tr key={v.joueur}>
-                <td>{pseudos.get(v.joueur) ?? '?'}</td>
-                <td>
-                  {v.avant} → <strong>{v.apres}</strong>
-                </td>
-                <td className={v.delta >= 0 ? 'positif' : 'negatif'}>{v.delta >= 0 ? `+${v.delta}` : v.delta}</td>
+          </>
+        }
+      >
+        <p className="fin__scores">
+          <span className="fin__equipe">
+            <small>Nous</small>
+            {fin.scores[nous]}
+          </span>
+          <span className="fin__contre">–</span>
+          <span className="fin__equipe">
+            <small>Eux</small>
+            {fin.scores[1 - nous]}
+          </span>
+        </p>
+        {fin.cause === 'forfait' && <p className="centre discret">Partie terminée par forfait.</p>}
+        {fin.elo && fin.elo.length > 0 && (
+          <table className="tableau">
+            <thead>
+              <tr>
+                <th>Joueur</th>
+                <th>ELO</th>
+                <th>Variation</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </Modale>
+            </thead>
+            <tbody>
+              {fin.elo.map((v) => (
+                <tr key={v.joueur}>
+                  <td>{pseudos.get(v.joueur) ?? '?'}</td>
+                  <td>
+                    {v.avant} → <strong>{v.apres}</strong>
+                  </td>
+                  <td className={v.delta >= 0 ? 'positif' : 'negatif'}>{v.delta >= 0 ? `+${v.delta}` : v.delta}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Modale>
+    </>
   )
 }
 
@@ -191,7 +239,7 @@ function ModaleDernierPli({ table, onFermer }: { table: EtatTable; onFermer: () 
             <li>
               {pli.cartes.map((cj) => (
                 <div key={cj.carte} className="liste-plis__carte">
-                  <Carte carte={cj.carte} taille="petite" gagnante={cj.siege === pli.gagnant} />
+                  <Carte carte={cj.carte} gagnante={cj.siege === pli.gagnant} />
                   <small>{nomDe(table, cj.siege)}</small>
                 </div>
               ))}
@@ -241,6 +289,7 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
       preneur: mene?.phase !== 'encheres' && mene?.preneur === s,
       aLaMain: enCours && mene?.phase !== 'terminee' && mene?.tour === s,
       echeance: table.echeance,
+      delai: table.options.delai_action,
       enchere: mene?.phase === 'encheres' ? derniereEnchere(mene.encheres, s) : undefined,
       belote,
       nbCartes: mene?.nb_cartes[s],
@@ -259,7 +308,8 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
   if (mene?.contrat) {
     annonce = (
       <>
-        {libelleContrat(mene.contrat, mene.multiplicateur)} <span className="discret">par {nomDe(table, mene.preneur)}</span>
+        <LibelleContrat contrat={mene.contrat} multiplicateur={mene.multiplicateur} />{' '}
+        <span className="discret">par {nomDe(table, mene.preneur)}</span>
       </>
     )
   } else if (mene?.phase === 'encheres') {
@@ -269,16 +319,16 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
   const aParler = monTour && mene?.phase === 'encheres' && !!mene.options_enchere
   const centre = aParler ? (
     <div className="tapis__encheres">
-      <div className="partie__a-vous">
+      <div className={`partie__a-vous ${restant !== undefined && restant <= 5 ? 'partie__a-vous--urgent' : ''}`}>
         À vous de parler
-        {restant !== undefined && <strong className={restant <= 5 ? 'negatif' : ''}> · {restant} s</strong>}
+        {restant !== undefined && <strong> · {restant} s</strong>}
       </div>
       <PanneauEncheres options={mene.options_enchere!} onEncherir={encherir} desactive={enchereBloquee} />
     </div>
   ) : mene?.phase === 'terminee' && pli.fini ? (
       <ResultatDeMene table={table} />
     ) : !mene && enCours ? (
-      <div className="resultat-mene">Distribution des cartes…</div>
+      <div className="resultat-mene resultat-mene__melange">Distribution des cartes…</div>
     ) : undefined
 
   const noms: [string, string] = [0, 1].map((e) =>
@@ -316,17 +366,27 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
           </div>
         )}
 
-        <Tapis bas={moi} places={places} pli={pli.cartes} gagnantPli={pli.gagnant} centre={centre} annonce={annonce} />
+        <Tapis
+          bas={moi}
+          places={places}
+          pli={pli.cartes}
+          gagnantPli={pli.gagnant}
+          ramasse={pli.ramasse}
+          centre={centre}
+          annonce={annonce}
+          surimpression={<Surimpression table={table} mene={mene} />}
+        />
 
         <div className="partie__joueur">
           {monTour && mene?.phase === 'jeu' && (
-            <div className="partie__a-vous">
+            <div className={`partie__a-vous ${restant !== undefined && restant <= 5 ? 'partie__a-vous--urgent' : ''}`}>
               À vous de jouer
-              {restant !== undefined && <strong className={restant <= 5 ? 'negatif' : ''}> · {restant} s</strong>}
+              {restant !== undefined && <strong> · {restant} s</strong>}
             </div>
           )}
           {jeu && (
             <MaMain
+              key={mene?.numero ?? 0}
               main={jeu.main}
               atout={mene?.phase === 'encheres' ? undefined : mene?.contrat?.atout}
               jouables={mene?.phase === 'jeu' ? mene.cartes_jouables : undefined}
