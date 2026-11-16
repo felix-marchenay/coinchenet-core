@@ -2140,3 +2140,17 @@ button.carte:disabled {
     flex-direction: column;
   }
 }
+
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  padding: 1.5rem 1rem 2rem;
+  font-size: 0.875rem;
+  color: var(--discret);
+}
+
+.pied a {
+  color: inherit;
+}

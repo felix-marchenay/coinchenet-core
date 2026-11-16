@@ -25,7 +25,7 @@
 	# Toutes les autres routes sont celles de l'application.
 	handle {
 		header Cache-Control "no-cache"
-		try_files {path} /index.html
+		try_files {path} {path}.html /index.html
 		file_server
 	}
 }

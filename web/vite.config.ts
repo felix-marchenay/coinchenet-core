@@ -8,6 +8,12 @@ const routesApi = '^/(sante|pret|version|regles|moi|joueurs|classement|parties|t
 
 export default defineConfig({
   plugins: [react()],
+  // Pages légales en HTML statique : lisibles sans JavaScript (robots de vérification de Google).
+  build: {
+    rolldownOptions: {
+      input: ['index.html', 'confidentialite.html', 'cgu.html'],
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,
