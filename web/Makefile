@@ -39,7 +39,7 @@ test: node_modules ## Tests unitaires (Vitest)
 qualite: node_modules ## Types, lint et tests
 	$(OUTILS) npm run qualite
 
-dist: node_modules ## Construit le client dans dist/ (à copier dans deploy/web du serveur)
+dist: node_modules ## Construit le client dans dist/
 	$(OUTILS) npm run build
 
 build: ## Construit l'image de production (VITE_API_URL=… si l'API est sur un autre domaine)
