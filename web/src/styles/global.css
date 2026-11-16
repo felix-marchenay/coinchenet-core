@@ -1358,12 +1358,6 @@ button.carte:disabled {
   gap: 0.75rem;
 }
 
-.liste-plis__numero {
-  width: 1.5rem;
-  color: var(--discret);
-  font-weight: 700;
-}
-
 .liste-plis__carte {
   display: flex;
   flex-direction: column;

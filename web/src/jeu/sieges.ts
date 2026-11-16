@@ -8,9 +8,9 @@ export const partenaire = (s: Siege): Siege => (s + 2) % 4
 export const siegesEquipe = (e: Equipe): [Siege, Siege] => [e, e + 2]
 
 export type Position = 'bas' | 'droite' | 'haut' | 'gauche'
-const positions: readonly Position[] = ['bas', 'droite', 'haut', 'gauche']
+const positions: readonly Position[] = ['bas', 'gauche', 'haut', 'droite']
 
-/** Le jeu tourne dans le sens antihoraire : vu d'en haut, le joueur suivant est à droite. */
+/** Le jeu tourne dans le sens horaire : vu d'en haut, le joueur suivant est à gauche. */
 export function position(siege: Siege, moi: Siege): Position {
   return positions[(siege - moi + 4) % 4] ?? 'bas'
 }

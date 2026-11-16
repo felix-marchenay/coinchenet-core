@@ -179,24 +179,31 @@ function FinDePartie({ table }: { table: EtatTable }) {
   )
 }
 
-function ModalePlis({ table, onFermer }: { table: EtatTable; onFermer: () => void }) {
+/** Seul le dernier pli ramassé peut être consulté, comme autour d'une vraie table. */
+function ModaleDernierPli({ table, onFermer }: { table: EtatTable; onFermer: () => void }) {
   const plis = table.jeu?.mene?.plis ?? []
+  const pli = plis[plis.length - 1]
   return (
-    <Modale titre="Plis de la mène" onFermer={onFermer} large>
-      {plis.length === 0 && <p>Aucun pli joué pour l’instant.</p>}
-      <ol className="liste-plis">
-        {plis.map((p, i) => (
-          <li key={i}>
-            <span className="liste-plis__numero">{i + 1}</span>
-            {p.cartes.map((cj) => (
-              <div key={cj.carte} className="liste-plis__carte">
-                <Carte carte={cj.carte} taille="petite" gagnante={cj.siege === p.gagnant} />
-                <small>{nomDe(table, cj.siege)}</small>
-              </div>
-            ))}
-          </li>
-        ))}
-      </ol>
+    <Modale titre="Dernier pli" onFermer={onFermer}>
+      {pli ? (
+        <>
+          <ol className="liste-plis">
+            <li>
+              {pli.cartes.map((cj) => (
+                <div key={cj.carte} className="liste-plis__carte">
+                  <Carte carte={cj.carte} taille="petite" gagnante={cj.siege === pli.gagnant} />
+                  <small>{nomDe(table, cj.siege)}</small>
+                </div>
+              ))}
+            </li>
+          </ol>
+          <p className="discret">
+            Pli {plis.length} sur 8, remporté par {nomDe(table, pli.gagnant)}.
+          </p>
+        </>
+      ) : (
+        <p>Aucun pli ramassé pour l’instant.</p>
+      )}
     </Modale>
   )
 }
@@ -205,7 +212,7 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
   const { table, chat } = partie
   const envoyer = useStore((s) => s.envoyer)
   const [abandon, setAbandon] = useState(false)
-  const [plisOuverts, setPlisOuverts] = useState(false)
+  const [dernierPliOuvert, setDernierPliOuvert] = useState(false)
   const maintenant = useMaintenant(500)
 
   const jeu = table.jeu
@@ -288,8 +295,8 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
           {mene && <span>Mène {mene.numero}</span>}
           <span className="partie__bandeau-actions">
             {mene && mene.plis.length > 0 && (
-              <button type="button" className="lien-bouton" onClick={() => setPlisOuverts(true)}>
-                Plis joués
+              <button type="button" className="lien-bouton" onClick={() => setDernierPliOuvert(true)}>
+                Dernier pli
               </button>
             )}
             {enCours && (
@@ -348,7 +355,7 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
       </aside>
 
       {table.statut === 'terminee' && <FinDePartie table={table} />}
-      {plisOuverts && <ModalePlis table={table} onFermer={() => setPlisOuverts(false)} />}
+      {dernierPliOuvert && <ModaleDernierPli table={table} onFermer={() => setDernierPliOuvert(false)} />}
       {abandon && (
         <Modale
           titre="Abandonner la partie ?"

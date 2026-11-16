@@ -8,7 +8,7 @@ export function Aide() {
     <div className="page page--etroite texte">
       <h1>Règles de la coinche</h1>
       <p>
-        Quatre joueurs, deux équipes de deux. Les partenaires sont face à face et l’on joue dans le sens inverse des aiguilles
+        Quatre joueurs, deux équipes de deux. Les partenaires sont face à face et l’on joue dans le sens des aiguilles
         d’une montre. Le jeu compte 32 cartes ; chaque joueur en reçoit 8, distribuées 3-2-3.
       </p>
 
