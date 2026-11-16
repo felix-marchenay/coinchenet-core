@@ -1,0 +1,43 @@
+name: coincheweb
+
+# Développement : seul Docker est nécessaire. Le serveur de jeu (coinchenet-core) doit tourner
+# (`make up` dans son dépôt) : Vite relaie l'API et le WebSocket vers lui par son réseau Docker.
+
+x-node: &node
+  image: node:22.22.1-trixie-slim
+  user: "${UID:-1000}:${GID:-1000}"
+  working_dir: /app
+  volumes:
+    - .:/app
+  environment:
+    HOME: /tmp
+    npm_config_cache: /app/.cache/npm
+    npm_config_update_notifier: "false"
+
+services:
+  web:
+    <<: *node
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "${COINCHE_WEB_PORT:-5173}"]
+    environment:
+      HOME: /tmp
+      npm_config_cache: /app/.cache/npm
+      npm_config_update_notifier: "false"
+      COINCHE_API: ${COINCHE_API:-http://serveur:8080}
+    ports:
+      - "127.0.0.1:${COINCHE_WEB_PORT:-5173}:${COINCHE_WEB_PORT:-5173}"
+    networks: [default, coinchenet]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:${COINCHE_WEB_PORT:-5173}').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Outils : `make lint`, `make test`… sans Node sur la machine hôte.
+  outils:
+    <<: *node
+    profiles: ["outils"]
+
+networks:
+  coinchenet:
+    external: true
+    name: coinchenet_default
