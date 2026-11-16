@@ -1,11 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../api/rest'
 import type { LigneClassement, Options, ResumePartie } from '../api/types'
+import { Carte } from '../composants/Carte'
 import { LignePartie } from '../composants/LignePartie'
 import { DECOMPTES, DISTRIBUTIONS, libelleDelai } from '../jeu/libelles'
 import { useStore } from '../store/store'
 import { duree, secondesRestantes, useMaintenant } from '../outils/temps'
+
+const EVENTAIL = ['9-coeur', 'V-coeur', 'A-pique', '10-carreau', 'R-trefle'] as const
 
 const OPTIONS_PAR_DEFAUT: Options = {
   regles: { objectif: 1000, decompte: 'faits-et-contrat', distribution: 'traditionnelle' },
@@ -246,11 +249,10 @@ export function Accueil() {
     return (
       <div className="page">
         <section className="accueil__hero">
-          <div className="accueil__eventail" aria-hidden="true">
-            <span>♠</span>
-            <span className="rouge">♥</span>
-            <span>♣</span>
-            <span className="rouge">♦</span>
+          <div className="accueil__eventail" aria-hidden="true" style={{ '--n': EVENTAIL.length } as CSSProperties}>
+            {EVENTAIL.map((c, i) => (
+              <Carte key={c} carte={c} style={{ '--i': i } as CSSProperties} />
+            ))}
           </div>
           <h1>La coinche en ligne</h1>
           <p>

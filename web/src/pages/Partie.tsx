@@ -3,8 +3,9 @@ import { Link, useParams } from 'react-router'
 import { api, ErreurApi } from '../api/rest'
 import type { Replay, ResumePartie } from '../api/types'
 import { Chat } from '../composants/Chat'
+import { LibelleContrat } from '../composants/Symbole'
 import { Tapis, type InfosPlace } from '../composants/Tapis'
-import { DECOMPTES, DISTRIBUTIONS, libelleContrat, libelleDelai, nomEquipe } from '../jeu/libelles'
+import { DECOMPTES, DISTRIBUTIONS, libelleDelai, nomEquipe } from '../jeu/libelles'
 import { rejouer, type ImageReplay, type PartieRejouee } from '../jeu/replay'
 import { equipeDe, SIEGES } from '../jeu/sieges'
 import { useStore } from '../store/store'
@@ -137,7 +138,7 @@ function Lecteur({ replay, perspective }: { replay: Replay; perspective: number 
   const chat = partie.chat.filter((c) => c.seq <= image.seq)
   const annonce = image.contrat ? (
     <>
-      {libelleContrat(image.contrat, image.multiplicateur)}{' '}
+      <LibelleContrat contrat={image.contrat} multiplicateur={image.multiplicateur} />{' '}
       <span className="discret">par {partie.sieges[image.preneur ?? 0]?.joueur?.pseudo ?? 'Bot'}</span>
     </>
   ) : undefined
