@@ -102,6 +102,14 @@ export interface Vue {
   forfait: boolean
 }
 
+/** Famille de bots : elle décide de leur façon de jouer. */
+export interface ProfilBot {
+  id: string
+  famille: string
+  style: string
+  description: string
+}
+
 export interface JoueurTable {
   id: string
   pseudo: string
@@ -111,6 +119,7 @@ export interface JoueurTable {
 export interface EtatSiege {
   joueur?: JoueurTable
   bot: boolean
+  profil?: string
   statut: StatutSiege
   retour_avant?: string
 }
@@ -318,7 +327,7 @@ export interface CommandesClient {
   'table.rejoindre': { code: string } | { table: string }
   'table.etat': undefined
   'table.siege': { siege: Siege }
-  'table.bot': { siege: Siege }
+  'table.bot': { siege: Siege; profil?: string }
   'table.liberer': { siege: Siege }
   'table.lancer': undefined
   'table.quitter': undefined
