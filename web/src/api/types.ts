@@ -102,9 +102,10 @@ export interface Vue {
   forfait: boolean
 }
 
+/** Famille de bots : elle décide de leur façon de jouer. */
 export interface ProfilBot {
   id: string
-  nom: string
+  famille: string
   style: string
   description: string
 }

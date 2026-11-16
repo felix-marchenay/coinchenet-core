@@ -13,14 +13,12 @@ function Siege({
   moi,
   createur,
   jeSuisCreateur,
-  assis,
 }: {
   siege: number
   occupant: EtatSiege | null
   moi?: number
   createur?: string
   jeSuisCreateur: boolean
-  assis: Set<string>
 }) {
   const envoyer = useStore((s) => s.envoyer)
   const bots = useStore((s) => s.bots)
@@ -48,7 +46,7 @@ function Siege({
           {occupant.bot ? (
             profil && (
               <div className="discret" title={profil.description}>
-                Bot · {profil.style}
+                Bot {profil.style}
               </div>
             )
           ) : (
@@ -83,7 +81,7 @@ function Siege({
       )}
       {choixBot && bots && (
         <Modale
-          titre="Choisir un bot"
+          titre="Choisir une famille de bots"
           onFermer={() => setChoixBot(false)}
           actions={
             <button type="button" className="bouton bouton--secondaire" onClick={() => setChoixBot(false)}>
@@ -91,13 +89,19 @@ function Siege({
             </button>
           }
         >
+          <p className="discret">La famille décide de la façon de jouer ; le prénom est tiré au hasard.</p>
           <ul className="choix-bots">
+            <li>
+              <button type="button" className="choix-bots__profil" onClick={() => ajouterBot()}>
+                <span className="choix-bots__nom">🎲 Au hasard</span>
+                <span className="choix-bots__description">Un membre de n’importe quelle famille.</span>
+              </button>
+            </li>
             {bots.map((b) => (
               <li key={b.id}>
-                <button type="button" className="choix-bots__profil" disabled={assis.has(b.id)} onClick={() => ajouterBot(b)}>
+                <button type="button" className="choix-bots__profil" onClick={() => ajouterBot(b)}>
                   <span className="choix-bots__nom">
-                    🤖 {b.nom} <span className="badge">{b.style}</span>
-                    {assis.has(b.id) && <span className="discret"> déjà à la table</span>}
+                    🤖 Les {b.famille} <span className="badge">{b.style}</span>
                   </span>
                   <span className="choix-bots__description">{b.description}</span>
                 </button>
@@ -142,7 +146,6 @@ export function Salon({ partie }: { partie: EtatPartie }) {
   const notifier = useStore((s) => s.notifier)
   const chargerBots = useStore((s) => s.chargerBots)
   const jeSuisCreateur = !!moi && table.createur === moi.id
-  const assis = new Set(table.sieges.flatMap((s) => (s?.profil ? [s.profil] : [])))
   const complet = table.sieges.every((s) => s !== null)
   const lien = `${window.location.origin}/salon/${table.code ?? ''}`
   const bas = table.moi ?? 0
@@ -183,7 +186,7 @@ export function Salon({ partie }: { partie: EtatPartie }) {
         <div className="salon__table">
           {SIEGES.map((s) => (
             <div key={s} className={`salon__emplacement salon__emplacement--${position(s, bas)}`}>
-              <Siege siege={s} occupant={table.sieges[s] ?? null} moi={table.moi} createur={table.createur} jeSuisCreateur={jeSuisCreateur} assis={assis} />
+              <Siege siege={s} occupant={table.sieges[s] ?? null} moi={table.moi} createur={table.createur} jeSuisCreateur={jeSuisCreateur} />
             </div>
           ))}
           <div className="salon__tapis">

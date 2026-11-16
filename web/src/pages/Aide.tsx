@@ -52,8 +52,8 @@ export function Aide() {
       <p>
         Choisissez l’objectif, le mode de décompte, la distribution et le temps de réflexion, puis partagez le code de la table.
         Le créateur peut placer des bots, exclure des joueurs et lance la partie quand les quatre sièges sont occupés. Les
-        tables privées ne comptent pas pour l’ELO. Chaque bot a sa personnalité, du plus prudent au plus casse-cou : le
-        créateur la choisit en l’ajoutant.
+        tables privées ne comptent pas pour l’ELO. Chaque bot appartient à une famille, des prudents Kerfoule aux casse-cou
+        Narvaloche, qui décide de sa façon de jouer ; le créateur choisit la famille en l’ajoutant, ou la laisse au hasard.
       </p>
       <p>
         <Link to="/" className="bouton">
