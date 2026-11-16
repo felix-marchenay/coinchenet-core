@@ -3008,6 +3008,50 @@ button.carte:disabled {
   gap: 0.35rem;
 }
 
+.choix-bots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.choix-bots__profil {
+  width: 100%;
+  display: grid;
+  gap: 0.25rem;
+  text-align: left;
+  font: inherit;
+  color: var(--texte);
+  background: var(--fond-relief);
+  border: 2px solid var(--trait);
+  border-radius: var(--rayon);
+  padding: 0.6rem 0.8rem;
+  box-shadow: var(--ombre-pixel);
+  cursor: pointer;
+  transition: translate 0.15s var(--ressort);
+}
+
+.choix-bots__profil:hover:enabled,
+.choix-bots__profil:focus-visible {
+  translate: 0 -2px;
+  border-color: var(--or);
+}
+
+.choix-bots__profil:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.choix-bots__nom {
+  font-weight: 600;
+}
+
+.choix-bots__description {
+  font-size: 0.88rem;
+  color: var(--discret);
+}
+
 .salon__pied {
   display: flex;
   align-items: center;

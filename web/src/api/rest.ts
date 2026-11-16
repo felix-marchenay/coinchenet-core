@@ -5,6 +5,7 @@ import type {
   PageClassement,
   PageParties,
   PointElo,
+  ProfilBot,
   Replay,
   ReglesServeur,
   ResumePartie,
@@ -69,6 +70,7 @@ const requeteParams = (params: Record<string, string | number | undefined>) => {
 export const api = {
   version: () => requete<{ version: string }>('GET', '/version'),
   regles: () => requete<ReglesServeur>('GET', '/regles'),
+  bots: () => requete<{ bots: ProfilBot[] }>('GET', '/bots'),
   fournisseurs: () => requete<{ fournisseurs: string[] }>('GET', '/auth/fournisseurs'),
   connexionDev: (pseudo: string) => requete<{ joueur: Joueur; token: string }>('POST', '/auth/dev', { pseudo }),
   deconnexion: () => requete<void>('POST', '/auth/deconnexion'),

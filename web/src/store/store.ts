@@ -8,6 +8,7 @@ import type {
   Moi,
   MsgFileTrouvee,
   MsgInvitationDuo,
+  ProfilBot,
   ReglesServeur,
 } from '../api/types'
 import { ClientWS, type StatutConnexion } from '../api/ws'
@@ -49,9 +50,11 @@ interface Etat {
   redirection: string | null
   notifications: Notification[]
   regles: ReglesServeur | null
+  bots: ProfilBot[] | null
 
   chargerSession: () => Promise<void>
   chargerRegles: () => Promise<void>
+  chargerBots: () => Promise<void>
   connexionDev: (pseudo: string) => Promise<void>
   deconnexion: () => Promise<void>
   renommer: (pseudo: string) => Promise<void>
@@ -91,6 +94,7 @@ export const useStore = create<Etat>()((set, get) => ({
   redirection: null,
   notifications: [],
   regles: null,
+  bots: null,
 
   chargerSession: async () => {
     try {
@@ -111,6 +115,15 @@ export const useStore = create<Etat>()((set, get) => ({
       set({ regles: await api.regles() })
     } catch {
       // Les règles par défaut du formulaire suffisent sans le serveur.
+    }
+  },
+
+  chargerBots: async () => {
+    if (get().bots) return
+    try {
+      set({ bots: (await api.bots()).bots })
+    } catch {
+      // Sans la liste, le serveur choisit lui-même le profil du bot.
     }
   },
 

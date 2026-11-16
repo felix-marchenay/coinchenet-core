@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 interface Props {
   titre: string
@@ -17,7 +18,8 @@ export function Modale({ titre, children, actions, onFermer, large, className = 
     return () => window.removeEventListener('keydown', touche)
   }, [onFermer])
 
-  return (
+  // Portail : un ancêtre transformé (survol d'un siège…) piégerait le position: fixed.
+  return createPortal(
     <div className="modale__fond" onClick={onFermer}>
       <div
         className={`modale ${large ? 'modale--large' : ''} ${className}`}
@@ -30,6 +32,7 @@ export function Modale({ titre, children, actions, onFermer, large, className = 
         <div className="modale__corps">{children}</div>
         {actions && <div className="modale__actions">{actions}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

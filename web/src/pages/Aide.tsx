@@ -52,7 +52,8 @@ export function Aide() {
       <p>
         Choisissez l’objectif, le mode de décompte, la distribution et le temps de réflexion, puis partagez le code de la table.
         Le créateur peut placer des bots, exclure des joueurs et lance la partie quand les quatre sièges sont occupés. Les
-        tables privées ne comptent pas pour l’ELO.
+        tables privées ne comptent pas pour l’ELO. Chaque bot a sa personnalité, du plus prudent au plus casse-cou : le
+        créateur la choisit en l’ajoutant.
       </p>
       <p>
         <Link to="/" className="bouton">
