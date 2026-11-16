@@ -410,7 +410,6 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
         )}
         <Chat
           messages={chat}
-          libre={table.type === 'privee'}
           onEnvoyer={table.statut !== 'terminee' ? (m) => envoyer('partie.chat', m) : undefined}
         />
       </aside>
