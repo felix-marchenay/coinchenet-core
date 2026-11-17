@@ -4,12 +4,14 @@ import type {
   Options,
   PageClassement,
   PageParties,
+  PagePartiesJouees,
   PointElo,
   ProfilBot,
   Replay,
   ReglesServeur,
   ResumePartie,
   TableCreee,
+  TypeTable,
 } from './types'
 
 export const urlApi = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
@@ -85,6 +87,8 @@ export const api = {
     requete<{ points: PointElo[] }>('GET', `/joueurs/${id}/elo` + requeteParams({ limite })),
   classement: (page: number, taille = 50) =>
     requete<PageClassement>('GET', '/classement' + requeteParams({ page, taille })),
+  partiesJouees: (types?: TypeTable[], avant?: string, limite = 20) =>
+    requete<PagePartiesJouees>('GET', '/parties' + requeteParams({ type: types?.join(','), avant, limite })),
   partie: (id: string) => requete<ResumePartie>('GET', `/parties/${id}`),
   replay: (id: string) => requete<Replay>('GET', `/parties/${id}/evenements`),
   creerTable: (options: Options) => requete<TableCreee>('POST', '/tables', options),

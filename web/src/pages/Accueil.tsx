@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { api } from '../api/rest'
 import type { LigneClassement, Options, ResumePartie } from '../api/types'
 import { Carte } from '../composants/Carte'
+import { TopFlopAccueil } from '../composants/Exploits'
 import { LignePartie } from '../composants/LignePartie'
 import { DECOMPTES, DISTRIBUTIONS, libelleDelai } from '../jeu/libelles'
 import { useStore } from '../store/store'
@@ -273,6 +274,7 @@ export function Accueil() {
           </div>
         </section>
         <div className="grille grille--2">
+          <TopFlopAccueil />
           <TeteDuClassement />
           <section className="carte-panneau">
             <h2>Comment ça marche ?</h2>
@@ -332,6 +334,7 @@ export function Accueil() {
             )}
           </section>
           <MesDernieresParties id={moi.id} />
+          <TopFlopAccueil />
           <TeteDuClassement />
         </div>
       </div>

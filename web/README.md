@@ -54,7 +54,7 @@ Réglages GitHub (*Settings → Secrets and variables → Actions*) :
 
 **Avec l'image Docker.** Pour héberger le client ailleurs, `make build VITE_API_URL=https://…` produit une image Caddy. Elle sert le client sur le port 8080, sans root, avec repli SPA et cache long sur `/assets/`. Côté serveur, `COINCHE_URL_FRONT` et `COINCHE_ORIGINES` doivent désigner le domaine du client.
 
-En développement, Vite relaie les chemins de l'API vers le serveur sur la même origine (`/auth/…`, `/ws`, `/moi`, `/joueurs…`, `/parties/…`, `/classement`, `/tables`, `/regles`, `/bots`, `/version`, `/sante`, `/pret`) : ils ne doivent jamais servir de routes au client. Les pages du client sont `/`, `/connexion`, `/jeu`, `/salon/:code`, `/profil/:id`, `/palmares`, `/partie/:id` et `/aide`.
+En développement, Vite relaie les chemins de l'API vers le serveur sur la même origine (`/auth/…`, `/ws`, `/moi`, `/joueurs…`, `/parties…`, `/classement`, `/tables`, `/regles`, `/bots`, `/version`, `/sante`, `/pret`) : ils ne doivent jamais servir de routes au client. Les pages du client sont `/`, `/connexion`, `/jeu`, `/salon/:code`, `/profil/:id`, `/palmares`, `/top-flop`, `/partie/:id` et `/aide`.
 
 Les pages légales (`/confidentialite` et `/cgu`, avec les mentions légales) sont du HTML statique, lisible sans JavaScript : `confidentialite.html` et `cgu.html`, construits par Vite à côté de l'application et servis par Caddy (`try_files {path} {path}.html /index.html`). En développement : `/confidentialite.html` et `/cgu.html`.
 
