@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api, ErreurApi } from '../api/rest'
 import type { PageClassement } from '../api/types'
-import { useStore } from '../store/store'
+import { ELO_PAR_DEFAUT, useStore } from '../store/store'
 
 const TAILLE = 50
 
@@ -52,7 +52,7 @@ export function Palmares() {
         </form>
       </div>
       <p className="discret">
-        Classement ELO des parties classées. Un joueur y entre après {regles?.elo.seuil_classement ?? 10} parties classées.
+        Classement ELO des parties classées. Un joueur y entre après {(regles?.elo ?? ELO_PAR_DEFAUT).seuil_classement} parties classées.
       </p>
       {erreur && <p className="erreur">{erreur}</p>}
       {classement && classement.lignes.length === 0 && <p>Personne n’est encore classé.</p>}

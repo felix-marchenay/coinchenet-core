@@ -81,6 +81,8 @@ const client = new ClientWS({
   },
 })
 
+export const ELO_PAR_DEFAUT: ReglesServeur['elo'] = { initial: 1200, seuil_classement: 5, penalite_abandon: 15 }
+
 export const useStore = create<Etat>()((set, get) => ({
   moi: null,
   sessionChargee: false,
