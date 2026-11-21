@@ -6,7 +6,7 @@ import { Carte } from '../composants/Carte'
 import { TopFlopAccueil } from '../composants/Exploits'
 import { LignePartie } from '../composants/LignePartie'
 import { DECOMPTES, DISTRIBUTIONS, libelleDelai } from '../jeu/libelles'
-import { useStore } from '../store/store'
+import { ELO_PAR_DEFAUT, useStore } from '../store/store'
 import { duree, secondesRestantes, useMaintenant } from '../outils/temps'
 
 const EVENTAIL = ['9-coeur', 'V-coeur', 'A-pique', '10-carreau', 'R-trefle'] as const
@@ -41,8 +41,8 @@ function PartieClassee() {
         {classees.delai_action} s par action. Seules ces parties comptent pour l’ELO.
       </p>
       <p className="discret">
-        Personne en ligne ? Un bot rejoint votre table toutes les 5 s : la partie part au plus tard 15 s après votre arrivée,
-        sans compter pour l’ELO.
+        Personne en ligne ? Un bot rejoint votre table toutes les 5 s : la partie part au plus tard 15 s après votre arrivée.
+        Elle compte pour l’ELO si chaque équipe a au moins un humain.
       </p>
       {file.statut === 'en_file' ? (
         <div className="recherche">
@@ -216,6 +216,7 @@ function MesDernieresParties({ id }: { id: string }) {
 }
 
 function TeteDuClassement() {
+  const regles = useStore((s) => s.regles)
   const [lignes, setLignes] = useState<LigneClassement[]>()
   useEffect(() => {
     api.classement(1, 10).then(
@@ -226,7 +227,7 @@ function TeteDuClassement() {
   return (
     <section className="carte-panneau">
       <h2>Meilleurs joueurs</h2>
-      {lignes?.length === 0 && <p className="discret">Le palmarès se remplit dès 10 parties classées jouées.</p>}
+      {lignes?.length === 0 && <p className="discret">Le palmarès se remplit dès {(regles?.elo ?? ELO_PAR_DEFAUT).seuil_classement} parties classées jouées.</p>}
       <ol className="mini-classement">
         {lignes?.map((l) => (
           <li key={l.id}>
@@ -329,7 +330,7 @@ export function Accueil() {
             </div>
             {moi.provisoire && (
               <p className="discret">
-                Encore {Math.max(0, (regles?.elo.seuil_classement ?? 10) - moi.nb_parties)} parties classées pour entrer au palmarès.
+                Encore {Math.max(0, (regles?.elo ?? ELO_PAR_DEFAUT).seuil_classement - moi.nb_parties)} parties classées pour entrer au palmarès.
               </p>
             )}
           </section>

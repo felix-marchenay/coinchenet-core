@@ -1,15 +1,22 @@
 import type { JoueurTable } from '../api/types'
-import { useStore } from '../store/store'
+import { ELO_PAR_DEFAUT, useStore } from '../store/store'
 import { secondesRestantes, useMaintenant } from '../outils/temps'
 import { Modale } from './Modale'
 
-function Equipe({ nom, joueurs, moi }: { nom: string; joueurs: (JoueurTable | null)[]; moi?: string }) {
-  const humains = joueurs.filter((j) => j !== null)
-  const moyenne = Math.round(humains.reduce((t, j) => t + j.elo, 0) / humains.length)
+interface PropsEquipe {
+  nom: string
+  joueurs: (JoueurTable | null)[]
+  moi?: string
+  classee: boolean
+}
+
+function Equipe({ nom, joueurs, moi, classee }: PropsEquipe) {
+  const eloBot = useStore((s) => s.regles?.elo ?? ELO_PAR_DEFAUT).initial
+  const moyenne = Math.round(joueurs.reduce((t, j) => t + (j?.elo ?? eloBot), 0) / joueurs.length)
   return (
     <div className="proposition__equipe">
       <h3>
-        {nom} {humains.length === joueurs.length && <small>ELO moyen {moyenne}</small>}
+        {nom} {classee && <small>ELO moyen {moyenne}</small>}
       </h3>
       {joueurs.map((j, i) =>
         j ? (
@@ -35,6 +42,7 @@ export function ModaleProposition() {
 
   const restant = secondesRestantes(proposition.expire_le, maintenant) ?? 0
   const avecBots = [...proposition.equipe_a, ...proposition.equipe_b].some((j) => j === null)
+  const classee = proposition.type === 'classee'
   const accepter = () => {
     if (envoyer('file.accepter', { proposition: proposition.proposition })) {
       useStore.setState({ proposition: { ...proposition, jaiAccepte: true } })
@@ -44,7 +52,7 @@ export function ModaleProposition() {
 
   return (
     <Modale
-      titre={avecBots ? 'Partie trouvée !' : 'Partie classée trouvée !'}
+      titre={classee ? 'Partie classée trouvée !' : 'Partie trouvée !'}
       actions={
         proposition.jaiAccepte ? (
           <span className="discret">En attente des autres joueurs…</span>
@@ -61,12 +69,15 @@ export function ModaleProposition() {
       }
     >
       <div className="proposition">
-        <Equipe nom="Équipe A" joueurs={proposition.equipe_a} moi={moi?.id} />
+        <Equipe nom="Équipe A" joueurs={proposition.equipe_a} moi={moi?.id} classee={classee} />
         <span className="proposition__vs">contre</span>
-        <Equipe nom="Équipe B" joueurs={proposition.equipe_b} moi={moi?.id} />
+        <Equipe nom="Équipe B" joueurs={proposition.equipe_b} moi={moi?.id} classee={classee} />
       </div>
       {avecBots && (
-        <p className="discret centre">Pas assez de joueurs en ligne : des bots complètent la table. Cette partie ne compte pas pour l’ELO.</p>
+        <p className="discret centre">
+          Pas assez de joueurs en ligne : des bots complètent la table.{' '}
+          {classee ? 'Chaque équipe a un humain : la partie compte pour l’ELO.' : 'Sans humain en face, cette partie ne compte pas pour l’ELO.'}
+        </p>
       )}
       <div className="jauge" aria-label={`${restant} secondes restantes`}>
         <div className="jauge__barre" style={{ width: `${Math.min(100, (restant / 15) * 100)}%` }} />

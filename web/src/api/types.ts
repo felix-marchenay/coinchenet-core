@@ -252,7 +252,9 @@ export interface MsgFileQuittee {
 export interface MsgFileTrouvee {
   proposition: string
   expire_le: string
-  /** null : siège tenu par un bot, la partie ne compte alors pas pour l'ELO. */
+  /** classee dès que chaque équipe compte un humain, sinon avec_bots. */
+  type: TypeTable
+  /** null : siège tenu par un bot. */
   equipe_a: [JoueurTable | null, JoueurTable | null]
   equipe_b: [JoueurTable | null, JoueurTable | null]
 }

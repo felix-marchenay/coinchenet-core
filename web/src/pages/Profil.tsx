@@ -5,7 +5,7 @@ import type { Joueur, PointElo, ResumePartie } from '../api/types'
 import { GraphiqueElo } from '../composants/GraphiqueElo'
 import { LignePartie } from '../composants/LignePartie'
 import { ModalePseudo } from '../composants/ModalePseudo'
-import { useStore } from '../store/store'
+import { ELO_PAR_DEFAUT, useStore } from '../store/store'
 import { dateLisible } from '../outils/temps'
 
 export function Profil() {
@@ -61,7 +61,7 @@ function ProfilJoueur({ id }: { id: string }) {
   if (erreur) return <div className="page page--etroite centre"><h1>Profil</h1><p className="erreur">{erreur}</p></div>
   if (!affiche) return <div className="page centre discret">Chargement…</div>
 
-  const seuil = regles?.elo.seuil_classement ?? 10
+  const seuil = (regles?.elo ?? ELO_PAR_DEFAUT).seuil_classement
   const taux = affiche.nb_parties > 0 ? Math.round((affiche.nb_victoires / affiche.nb_parties) * 100) : undefined
 
   return (

@@ -1,9 +1,9 @@
 import { Link } from 'react-router'
-import { useStore } from '../store/store'
+import { ELO_PAR_DEFAUT, useStore } from '../store/store'
 
 export function Aide() {
   const regles = useStore((s) => s.regles)
-  const elo = regles?.elo ?? { initial: 1200, seuil_classement: 10, penalite_abandon: 15 }
+  const elo = regles?.elo ?? ELO_PAR_DEFAUT
   return (
     <div className="page page--etroite texte">
       <h1>Règles de la coinche</h1>
@@ -44,7 +44,10 @@ export function Aide() {
       <ul>
         <li>Seules les parties classées comptent. Chacun démarre à {elo.initial} d’ELO.</li>
         <li>Vous entrez au palmarès après {elo.seuil_classement} parties classées.</li>
-        <li>Faute d’adversaires, un bot rejoint votre table toutes les 5 s jusqu’à la compléter. Une partie avec bots ne compte pas pour l’ELO.</li>
+        <li>
+          Faute d’adversaires, un bot rejoint votre table toutes les 5 s jusqu’à la compléter. La partie compte pour l’ELO si
+          chaque équipe a au moins un humain ; un bot vaut {elo.initial} dans la moyenne de son équipe.
+        </li>
         <li>Chaque action doit être jouée dans le temps imparti ; après deux dépassements d’affilée, un bot joue pour vous jusqu’à votre retour.</li>
         <li>Un joueur déconnecté a 3 minutes pour revenir, sinon son équipe perd par forfait. Abandonner coûte une pénalité de {elo.penalite_abandon} points d’ELO ; votre partenaire, lui, ne perd rien.</li>
       </ul>
