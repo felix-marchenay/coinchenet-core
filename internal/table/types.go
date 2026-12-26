@@ -206,6 +206,8 @@ type Config struct {
 	DelaiBot        time.Duration
 	DelaiDemarrage  time.Duration
 	DelaiEntreMenes time.Duration
+	// DelaiEntrePlis s'ajoute au délai suivant après un pli complet ou la fin des enchères.
+	DelaiEntrePlis time.Duration
 	// DelaiRetour est le temps laissé à un joueur déconnecté en partie classée avant le forfait.
 	DelaiRetour time.Duration
 	// DelaiFermeture garde la table en mémoire après la fin, le temps que les clients lisent le résultat.
@@ -222,7 +224,8 @@ func ConfigParDefaut() Config {
 	return Config{
 		DelaiBot:           800 * time.Millisecond,
 		DelaiDemarrage:     3 * time.Second,
-		DelaiEntreMenes:    3 * time.Second,
+		DelaiEntreMenes:    6 * time.Second,
+		DelaiEntrePlis:     2 * time.Second,
 		DelaiRetour:        3 * time.Minute,
 		DelaiFermeture:     time.Minute,
 		DelaiLobby:         30 * time.Minute,

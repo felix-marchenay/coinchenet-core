@@ -50,6 +50,7 @@ type Config struct {
 	DelaiBot           time.Duration
 	DelaiDemarrage     time.Duration
 	DelaiEntreMenes    time.Duration
+	DelaiEntrePlis     time.Duration
 	DelaiRetour        time.Duration
 	DelaiLobby         time.Duration
 	// IntervalleReprise : fréquence de recherche des parties orphelines à reprendre.
@@ -84,7 +85,8 @@ func Charger(getenv func(string) string) (Config, error) {
 		DelaiActionClassee: l.entier("COINCHE_DELAI_ACTION_CLASSEE", 30),
 		DelaiBot:           l.duree("COINCHE_DELAI_BOT", 800*time.Millisecond),
 		DelaiDemarrage:     l.duree("COINCHE_DELAI_DEMARRAGE", 3*time.Second),
-		DelaiEntreMenes:    l.duree("COINCHE_DELAI_ENTRE_MENES", 3*time.Second),
+		DelaiEntreMenes:    l.duree("COINCHE_DELAI_ENTRE_MENES", 6*time.Second),
+		DelaiEntrePlis:     l.duree("COINCHE_DELAI_ENTRE_PLIS", 2*time.Second),
 		DelaiRetour:        l.duree("COINCHE_DELAI_RETOUR", 3*time.Minute),
 		DelaiLobby:         l.duree("COINCHE_DELAI_LOBBY", 30*time.Minute),
 		IntervalleReprise:  l.duree("COINCHE_INTERVALLE_REPRISE", 10*time.Second),

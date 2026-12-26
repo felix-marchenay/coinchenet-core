@@ -199,6 +199,7 @@ func demarrer(t *testing.T, pgURL, redisURL, nom string) *instance {
 		DelaiBot:           2 * time.Millisecond,
 		DelaiDemarrage:     100 * time.Millisecond,
 		DelaiEntreMenes:    5 * time.Millisecond,
+		DelaiEntrePlis:     time.Millisecond,
 		DelaiRetour:        30 * time.Second,
 		DelaiLobby:         time.Minute,
 		IntervalleReprise:  300 * time.Millisecond,

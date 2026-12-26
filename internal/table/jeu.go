@@ -209,6 +209,15 @@ func (t *Table) jouerAutomatiquement(ctx context.Context, s coinche.Siege) {
 	}
 }
 
+// pause laisse voir le pli qui vient d'être complété, ou le contrat qui vient d'être fixé.
+func (t *Table) pause() time.Duration {
+	m := t.partie.MeneCourante()
+	if m == nil || m.Contrat == nil || m.Phase == coinche.PhaseEncheres || len(m.PliEnCours.Cartes) > 0 {
+		return 0
+	}
+	return t.cfg.DelaiEntrePlis
+}
+
 // planifier détermine la prochaine étape : donne, tour d'un joueur ou fin de partie.
 // Le jeton invalide tous les délais programmés auparavant.
 func (t *Table) planifier(ctx context.Context) {
@@ -230,7 +239,7 @@ func (t *Table) planifier(ctx context.Context) {
 		if len(t.partie.Menes) == 0 {
 			delai = t.cfg.DelaiDemarrage
 		}
-		t.apres(delai, interne{typ: interneDonne, jeton: t.jeton})
+		t.apres(delai+t.pause(), interne{typ: interneDonne, jeton: t.jeton})
 		return
 	}
 
@@ -238,10 +247,11 @@ func (t *Table) planifier(ctx context.Context) {
 	o := t.sieges[s]
 	switch {
 	case o.automatique():
-		t.apres(t.cfg.DelaiBot, interne{typ: interneBot, jeton: t.jeton, siege: s})
+		t.apres(t.cfg.DelaiBot+t.pause(), interne{typ: interneBot, jeton: t.jeton, siege: s})
 	case t.options.DelaiAction > 0:
-		t.echeance = t.maintenant().Add(t.options.Delai())
-		t.apres(t.options.Delai(), interne{typ: interneDelai, jeton: t.jeton, siege: s})
+		delai := t.options.Delai() + t.pause()
+		t.echeance = t.maintenant().Add(delai)
+		t.apres(delai, interne{typ: interneDelai, jeton: t.jeton, siege: s})
 	}
 	t.diffuserTour(ctx, s, phase)
 }

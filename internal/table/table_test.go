@@ -419,7 +419,8 @@ func TestAbsentQuiRejoueGardeLaMain(t *testing.T) {
 		require.True(t, env.diffuseur.dernier(t, a1.ID, MsgPli, &pli))
 		require.True(t, env.diffuseur.dernier(t, a1.ID, MsgTour, &tour))
 		assert.Equal(t, coinche.Siege(0), tour.Siege, "le siège 0 a remporté le pli")
-		assert.NotNil(t, tour.Echeance, "son tour suivant lui revient, avec une échéance")
+		require.NotNil(t, tour.Echeance, "son tour suivant lui revient, avec une échéance")
+		assert.Equal(t, 30*time.Second+env.cfg.DelaiEntrePlis, time.Until(*tour.Echeance), "la pause après le pli n'est pas prise sur son temps")
 	})
 }
 
