@@ -1,23 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import type { Carte as TCarte, DonneesEnchere, Enchere, EtatTable, VueMene } from '../api/types'
-import { TYPES_TABLE } from '../jeu/libelles'
+import type { Carte as TCarte, DonneesEnchere, Enchere, EtatTable, MessageChat, VueMene } from '../api/types'
+import { texteChat, TYPES_TABLE } from '../jeu/libelles'
 import type { EtatPartie } from '../jeu/partie'
 import { equipeDe, siegesEquipe, SIEGES } from '../jeu/sieges'
 import { useStore } from '../store/store'
 import { secondesRestantes, useMaintenant } from '../outils/temps'
 import { Carte } from './Carte'
 import { Chat } from './Chat'
-import { Confettis } from './Effets'
+import { Confettis, NombreAnime } from './Effets'
 import { MaMain } from './MaMain'
 import { Modale } from './Modale'
 import { PanneauEncheres } from './PanneauEncheres'
 import { Scores } from './Scores'
-import { LibelleContrat } from './Symbole'
+import { LibelleContrat, Symbole } from './Symbole'
 import { Tapis, type InfosPlace } from './Tapis'
 
-const DEBUT_RAMASSE = 1000
-const DUREE_PLI = 1550
+// Un peu moins que la pause du serveur après un pli (COINCHE_DELAI_ENTRE_PLIS + COINCHE_DELAI_BOT).
+const DEBUT_RAMASSE = 2000
+const DUREE_PLI = 2550
 
 /**
  * Le pli à montrer au centre. Un pli complet reste affiché un court instant, le temps de voir qui
@@ -36,14 +37,14 @@ function usePliAffiche(mene: VueMene | undefined) {
     }
   }, [cle])
 
-  if (!mene) return { cartes: [], fini: true }
+  if (!mene) return { cartes: [], fini: true, pause: false }
   const dernier = mene.plis[mene.plis.length - 1]
   const courante = etape.cle === cle
   if (dernier && !(courante && etape.fini)) {
-    return { cartes: dernier.cartes, gagnant: dernier.gagnant, ramasse: courante, fini: false }
+    return { cartes: dernier.cartes, gagnant: dernier.gagnant, ramasse: courante, fini: false, pause: true }
   }
-  if (mene.pli_en_cours.cartes.length > 0) return { cartes: mene.pli_en_cours.cartes, fini: false }
-  return { cartes: [], fini: true }
+  if (mene.pli_en_cours.cartes.length > 0) return { cartes: mene.pli_en_cours.cartes, fini: false, pause: false }
+  return { cartes: [], fini: true, pause: false }
 }
 
 /** Annonce passagère au centre du tapis : coinche, surcoinche, puis contrat retenu. */
@@ -83,6 +84,15 @@ function derniereEnchere(encheres: Enchere[], siege: number): Enchere | undefine
     if (encheres[i]!.siege === siege) return encheres[i]
   }
   return undefined
+}
+
+/** Messages des autres arrivés depuis la dernière fermeture du panneau de discussion. */
+function useNonLus(chat: MessageChat[], ouvert: boolean, moi: number) {
+  const [dernierLu, setDernierLu] = useState(chat[chat.length - 1])
+  // Le chat est tronqué au-delà d'une limite : on repère le dernier message lu, pas un nombre.
+  const index = dernierLu ? chat.lastIndexOf(dernierLu) : -1
+  const nonLus = ouvert || (dernierLu && index < 0) ? [] : chat.slice(index + 1).filter((m) => m.siege !== moi)
+  return [nonLus, () => setDernierLu(chat[chat.length - 1])] as const
 }
 
 function nomDe(table: EtatTable, siege: number | undefined): string {
@@ -262,6 +272,7 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
   const envoyer = useStore((s) => s.envoyer)
   const [abandon, setAbandon] = useState(false)
   const [dernierPliOuvert, setDernierPliOuvert] = useState(false)
+  const [panneauOuvert, setPanneauOuvert] = useState(false)
   const maintenant = useMaintenant(500)
 
   const jeu = table.jeu
@@ -271,10 +282,17 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
   const [carteBloquee, bloquerCarte] = useEnvoi(`${mene?.numero}-${jeu?.main.length}`)
   const [enchereBloquee, bloquerEnchere] = useEnvoi(`${mene?.numero}-${mene?.encheres.length}`)
 
+  const [nonLus, marquerLus] = useNonLus(chat, panneauOuvert, moi)
+  const dernierMessage = nonLus[nonLus.length - 1]
+  const basculerPanneau = (ouvert: boolean) => {
+    marquerLus()
+    setPanneauOuvert(ouvert)
+  }
+
   const monSiege = table.sieges[moi]
   const enCours = table.statut === 'en_cours'
-  const monTour = enCours && mene?.tour === moi && mene.phase !== 'terminee'
-  const restant = monTour ? secondesRestantes(table.echeance, maintenant) : undefined
+  const monTour = enCours && !pli.pause && mene?.tour === moi && mene.phase !== 'terminee'
+  const restant = monTour ? secondesRestantes(table.echeance, maintenant, table.options.delai_action) : undefined
 
   const places: (InfosPlace | null)[] = SIEGES.map((s) => {
     const o = table.sieges[s]
@@ -288,7 +306,7 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
       retourAvant: o.retour_avant,
       donneur: mene?.donneur === s,
       preneur: mene?.phase !== 'encheres' && mene?.preneur === s,
-      aLaMain: enCours && mene?.phase !== 'terminee' && mene?.tour === s,
+      aLaMain: enCours && !pli.pause && mene?.phase !== 'terminee' && mene?.tour === s,
       echeance: table.echeance,
       delai: table.options.delai_action,
       enchere: mene?.phase === 'encheres' ? derniereEnchere(mene.encheres, s) : undefined,
@@ -342,8 +360,29 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
     <div className="partie">
       <div className="partie__principal">
         <div className="partie__bandeau">
-          <span className={`badge badge--${table.type}`}>{TYPES_TABLE[table.type]}</span>
-          {mene && <span>Mène {mene.numero}</span>}
+          <Link to="/" className="partie__accueil mobile-seul" aria-label="Accueil">
+            <Symbole couleur="pique" />
+          </Link>
+          <span className={`badge badge--${table.type} hors-mobile`}>{TYPES_TABLE[table.type]}</span>
+          {mene && <span className="partie__mene">Mène {mene.numero}</span>}
+          {jeu && (
+            <button
+              type="button"
+              className="mini-scores mobile-seul"
+              onClick={() => basculerPanneau(true)}
+              aria-label="Scores et historique"
+            >
+              {[equipeDe(moi), (1 - equipeDe(moi)) as 0 | 1].map((e, i) => (
+                <span key={e} className={`mini-scores__equipe mini-scores__equipe--${e === 0 ? 'a' : 'b'}`}>
+                  <small>{i === 0 ? 'Nous' : 'Eux'}</small>
+                  <strong>
+                    <NombreAnime valeur={jeu.scores[e]} />
+                  </strong>
+                </span>
+              ))}
+              <small className="mini-scores__objectif">/ {table.options.regles.objectif}</small>
+            </button>
+          )}
           <span className="partie__bandeau-actions">
             {mene && mene.plis.length > 0 && (
               <button type="button" className="lien-bouton" onClick={() => setDernierPliOuvert(true)}>
@@ -351,12 +390,33 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
               </button>
             )}
             {enCours && (
-              <button type="button" className="lien-bouton lien-bouton--danger" onClick={() => setAbandon(true)}>
+              <button type="button" className="lien-bouton lien-bouton--danger hors-mobile" onClick={() => setAbandon(true)}>
                 Abandonner
               </button>
             )}
+            <button
+              type="button"
+              className="partie__ouvrir mobile-seul"
+              onClick={() => basculerPanneau(true)}
+              aria-label={nonLus.length > 0 ? `Discussion, ${nonLus.length} non lus` : 'Discussion et menu'}
+            >
+              <span aria-hidden="true">☰</span>
+              {nonLus.length > 0 && <span className="partie__non-lus">{nonLus.length}</span>}
+            </button>
           </span>
         </div>
+
+        {dernierMessage && (
+          <button
+            key={nonLus.length}
+            type="button"
+            className="partie__message mobile-seul"
+            onClick={() => basculerPanneau(true)}
+          >
+            <strong className={`equipe-${equipeDe(dernierMessage.siege) === 0 ? 'a' : 'b'}`}>{dernierMessage.pseudo}</strong>{' '}
+            {texteChat(dernierMessage)}
+          </button>
+        )}
 
         {monSiege?.statut === 'absent' && (
           <div className="alerte">
@@ -390,7 +450,7 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
               key={mene?.numero ?? 0}
               main={jeu.main}
               atout={mene?.phase === 'encheres' ? undefined : mene?.contrat?.atout}
-              jouables={mene?.phase === 'jeu' ? mene.cartes_jouables : undefined}
+              jouables={mene?.phase === 'jeu' && !pli.pause ? mene.cartes_jouables : undefined}
               onJouer={jouer}
               desactive={carteBloquee}
             />
@@ -398,7 +458,15 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
         </div>
       </div>
 
-      <aside className="partie__cote">
+      {panneauOuvert && <div className="partie__voile mobile-seul" onClick={() => basculerPanneau(false)} />}
+      <aside className={`partie__cote ${panneauOuvert ? 'partie__cote--ouvert' : ''}`}>
+        <div className="partie__cote-entete mobile-seul">
+          <span className={`badge badge--${table.type}`}>{TYPES_TABLE[table.type]}</span>
+          {mene && <span>Mène {mene.numero}</span>}
+          <button type="button" className="partie__fermer" onClick={() => basculerPanneau(false)} aria-label="Fermer">
+            ✕
+          </button>
+        </div>
         {jeu && (
           <Scores
             scores={jeu.scores}
@@ -412,9 +480,26 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
           messages={chat}
           onEnvoyer={table.statut !== 'terminee' ? (m) => envoyer('partie.chat', m) : undefined}
         />
+        <div className="partie__cote-actions mobile-seul">
+          <Link to="/" className="bouton bouton--secondaire bouton--petit">
+            Accueil
+          </Link>
+          {enCours && (
+            <button
+              type="button"
+              className="bouton bouton--danger bouton--petit"
+              onClick={() => {
+                basculerPanneau(false)
+                setAbandon(true)
+              }}
+            >
+              Abandonner
+            </button>
+          )}
+        </div>
       </aside>
 
-      {table.statut === 'terminee' && <FinDePartie table={table} />}
+      {table.statut === 'terminee' && !pli.pause && <FinDePartie table={table} />}
       {dernierPliOuvert && <ModaleDernierPli table={table} onFermer={() => setDernierPliOuvert(false)} />}
       {abandon && (
         <Modale

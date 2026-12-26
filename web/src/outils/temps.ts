@@ -10,9 +10,10 @@ export function useMaintenant(intervalle = 250): number {
   return maintenant
 }
 
-export function secondesRestantes(echeance: string | undefined, maintenant: number): number | undefined {
+/** `max` masque la pause que le serveur ajoute au temps de réflexion après un pli. */
+export function secondesRestantes(echeance: string | undefined, maintenant: number, max = Infinity): number | undefined {
   if (!echeance) return undefined
-  return Math.max(0, Math.ceil((Date.parse(echeance) - maintenant) / 1000))
+  return Math.min(max, Math.max(0, Math.ceil((Date.parse(echeance) - maintenant) / 1000)))
 }
 
 export function duree(secondes: number): string {
