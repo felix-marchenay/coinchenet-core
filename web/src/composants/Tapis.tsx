@@ -51,7 +51,7 @@ function inclinaison(carte: string): number {
 
 function Place({ siege, infos }: { siege: number; infos: InfosPlace }) {
   const maintenant = useMaintenant(500)
-  const restant = infos.aLaMain ? secondesRestantes(infos.echeance, maintenant) : undefined
+  const restant = infos.aLaMain ? secondesRestantes(infos.echeance, maintenant, infos.delai) : undefined
   const retour = infos.statut === 'deconnecte' ? secondesRestantes(infos.retourAvant, maintenant) : undefined
   const equipe = equipeDe(siege)
   const classes = ['place', `place--equipe-${equipe === 0 ? 'a' : 'b'}`]

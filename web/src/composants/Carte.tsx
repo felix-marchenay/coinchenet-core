@@ -83,7 +83,7 @@ export function Carte({ carte, cachee, taille = 'normale', jouable, grisee, gagn
   if (gagnante) classes.push('carte--gagnante')
   const coin = (
     <>
-      <span className="carte__valeur">{valeur}</span>
+      <span className={`carte__valeur ${valeur === '10' ? 'carte__valeur--dix' : ''}`}>{valeur}</span>
       <Symbole couleur={couleur} />
     </>
   )
