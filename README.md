@@ -108,7 +108,8 @@ Toute la configuration passe par des variables d'environnement.
 | `COINCHE_DELAI_ACTION_CLASSEE` | `30` | Secondes par action en partie classée (15, 30 ou 60) |
 | `COINCHE_DELAI_RETOUR` | `3m` | Délai de retour d'un joueur déconnecté avant le forfait (partie classée) |
 | `COINCHE_DELAI_BOT` | `800ms` | Rythme des actions automatiques |
-| `COINCHE_DELAI_DEMARRAGE` / `COINCHE_DELAI_ENTRE_MENES` | `3s` / `3s` | Pauses de mise en scène |
+| `COINCHE_DELAI_DEMARRAGE` / `COINCHE_DELAI_ENTRE_MENES` | `3s` / `6s` | Pauses de mise en scène |
+| `COINCHE_DELAI_ENTRE_PLIS` | `2s` | Pause ajoutée après chaque pli (le dernier de la mène compris) et après les enchères |
 | `COINCHE_DELAI_LOBBY` | `30m` | Durée de vie d'une table privée non lancée |
 | `COINCHE_ATTENTE_PAR_BOT` | `5s` | Faute d'adversaires dans la file, un bot rejoint la table à chaque palier de cette attente (`0` : jamais) |
 | `COINCHE_INTERVALLE_REPRISE` | `10s` | Fréquence de recherche des parties orphelines |

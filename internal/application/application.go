@@ -218,6 +218,7 @@ func (a *Application) configTable() table.Config {
 	c.DelaiBot = a.cfg.DelaiBot
 	c.DelaiDemarrage = a.cfg.DelaiDemarrage
 	c.DelaiEntreMenes = a.cfg.DelaiEntreMenes
+	c.DelaiEntrePlis = a.cfg.DelaiEntrePlis
 	c.DelaiRetour = a.cfg.DelaiRetour
 	c.DelaiLobby = a.cfg.DelaiLobby
 	return c
