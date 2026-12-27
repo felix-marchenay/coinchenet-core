@@ -1,6 +1,6 @@
-# Coinchenet — serveur de jeu de coinche
+# Coinchenet — la coinche en ligne
 
-Le serveur du « chess.com de la coinche » : parties en ligne en temps réel, bots, file classée avec classement ELO, tables privées entre amis et replay complet des parties.
+Le serveur de jeu (Go, à la racine) et le client web (React, dans [`web/`](web)) du « chess.com de la coinche » : parties en ligne en temps réel, bots, file classée avec classement ELO, tables privées entre amis et replay complet des parties.
 
 - **Moteur de règles complet** : enchères avec coinche et surcoinche, sans-atout et tout-atout, capot et générale, belote, dix de der, deux modes de décompte.
 - **Parties en temps réel** en WebSocket. Un bot remplace un joueur absent ou déconnecté, et complète une table privée.
@@ -13,11 +13,12 @@ La spécification fonctionnelle et les décisions prises sont dans [`spec.md`](s
 
 ## Démarrage rapide
 
-Seul Docker est nécessaire : Go, les tests et le linter tournent dans des conteneurs.
+Seul Docker est nécessaire : Go, Node, les tests et les linters tournent dans des conteneurs.
 
 ```bash
-make up                      # Postgres + Redis + serveur sur http://localhost:8080
-COINCHE_PORT=8188 make up    # sur un autre port
+make up                      # client sur http://localhost:5173, serveur sur http://localhost:8080
+COINCHE_PORT=8188 make up    # serveur sur un autre port (COINCHE_WEB_PORT pour le client)
+make up-serveur              # sans le client
 make logs
 ```
 
@@ -50,7 +51,9 @@ websocat -H "Authorization: Bearer $TOKEN" ws://localhost:8080/ws
 | `make test-coverage` | Couverture des tests unitaires |
 | `make lint` / `make fmt` | golangci-lint (avec des règles d'architecture) et formatage |
 | `make simulate N=5000` | Fait jouer N parties entre bots et vérifie les invariants |
-| `make build` | Construit l'image de production |
+| `make build` | Construit l'image de production du serveur |
+| `make web-qualite` | Client : types, lint et tests |
+| `make web-dist` / `make web-build` | Client : fichiers de production, ou image Docker |
 
 Le binaire `coinchenet` propose les sous-commandes `serveur` (par défaut), `migrer`, `simuler`, `tournoi`, `sante` et `version`.
 
@@ -164,16 +167,16 @@ Narvaloche (casse-cou)  1206      50.9%         53.3%     72.6%         6.0%    
 
 ## Déploiement
 
-Le dossier [`deploy/`](deploy) contient la stack de production : Caddy (HTTPS automatique, WebSocket), deux instances du serveur, Postgres et Redis. L'API et le client web ([coincheweb](https://github.com/felix-marchenay/coincheweb)) ont chacun leur domaine (`COINCHE_DOMAINE`, `COINCHE_DOMAINE_WEB`). Caddy sert le client depuis `web/courant`.
+Le dossier [`deploy/`](deploy) contient la stack de production : Caddy (HTTPS automatique, WebSocket), deux instances du serveur, Postgres et Redis. L'API et le client web ont chacun leur domaine (`COINCHE_DOMAINE`, `COINCHE_DOMAINE_WEB`). Caddy sert le client depuis `web/courant`.
 
 ### Déploiement continu
 
-Chaque merge sur `master` part en production :
+Chaque merge sur `master` part en production. La CI ne vérifie et ne déploie que ce qui a changé depuis sa dernière réussite, le serveur avant le client :
 
 - **API** : la CI publie `ghcr.io/felix-marchenay/coinchenet-core:sha-<commit>`, puis lance sur le serveur `coinchenet-deployer api <commit>` ([`deploy/deployer.sh`](deploy/deployer.sh)). Le script vérifie que le commit est sur `master` et y lit `compose.yaml` et `Caddyfile`. Il change ensuite d'image et attend que les instances soient saines. Si elles ne démarrent pas, il revient à la version précédente.
-- **Client web** : la CI de coincheweb construit le client et envoie l'archive à `coinchenet-deployer web <commit>`. Le script la publie d'un bloc et garde les 5 dernières versions.
+- **Client web** : la CI construit `web/` avec `VITE_API_URL` et envoie l'archive à `coinchenet-deployer web <commit>`. Le script la publie d'un bloc et garde les 5 dernières versions.
 
-La CI se connecte en SSH avec l'utilisateur `deploiement`. Chacune de ses clés est restreinte à une seule commande (`restrict,command=…`), qui ne peut que déployer. Une modification de `deploy/deployer.sh` s'installe en relançant `preparer-serveur.sh`.
+La CI se connecte en SSH avec l'utilisateur `deploiement`. Sa clé est restreinte à une seule commande (`restrict,command=…`), qui ne peut que déployer. Une modification de `deploy/deployer.sh` s'installe en relançant `preparer-serveur.sh`.
 
 ### Réglages depuis GitHub
 
@@ -194,20 +197,20 @@ Pour appliquer un changement sans nouveau commit : *Actions → Déploiement →
 
 Les parties en cours sont reprises depuis le journal par les nouvelles instances, et les joueurs sont reconnectés automatiquement.
 
-Réglages GitHub de chaque dépôt (*Settings → Secrets and variables → Actions*) :
+Réglages GitHub (*Settings → Secrets and variables → Actions*) :
 
 | Nom | Type | Valeur |
 |-----|------|--------|
-| `DEPLOY_SSH_KEY` | secret | Clé privée propre à la CI de ce dépôt |
+| `DEPLOY_SSH_KEY` | secret | Clé privée de la CI |
 | `DEPLOY_HOST` | variable | Adresse du serveur |
 | `DEPLOY_KNOWN_HOSTS` | variable | Clé d'hôte du serveur (`<adresse> ssh-ed25519 …`) |
-| `VITE_API_URL` | variable | coincheweb seulement : `https://<COINCHE_DOMAINE>` |
+| `VITE_API_URL` | variable | Adresse de l'API pour le client : `https://<COINCHE_DOMAINE>` |
 
 ### Installer un serveur
 
 ```bash
 # Docker installé, DNS des deux domaines vers le serveur ; en root, depuis une copie de deploy/ :
-sh preparer-serveur.sh "<clé publique CI coinchenet-core>" "<clé publique CI coincheweb>"
+sh preparer-serveur.sh "<clé publique de la CI>"
 vi /opt/coinchenet/.env      # domaines, mot de passe Postgres, identifiants OAuth
 cd /opt/coinchenet && sudo -u deploiement docker compose up -d
 ```

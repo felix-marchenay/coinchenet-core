@@ -2,6 +2,9 @@ module github.com/felix-marchenay/coinchenet-core
 
 go 1.27
 
+// Des paquets npm contiennent du Go.
+ignore ./web
+
 require (
 	github.com/alicebob/miniredis/v2 v2.40.0
 	github.com/coder/websocket v1.8.15

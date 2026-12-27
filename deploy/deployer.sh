@@ -1,9 +1,9 @@
 #!/bin/sh
 # Déploiement continu, installé en /usr/local/bin/coinchenet-deployer par preparer-serveur.sh.
 #
-# Chaque clé SSH de CI est restreinte à une cible (authorized_keys de l'utilisateur deploiement) :
-#   restrict,command="/usr/local/bin/coinchenet-deployer api" ssh-ed25519 …
-# et ne transmet que le commit à déployer. À la main : coinchenet-deployer <api|web> <commit>.
+# La clé SSH de la CI ne peut lancer que ce script (authorized_keys de l'utilisateur deploiement) :
+#   restrict,command="/usr/local/bin/coinchenet-deployer" ssh-ed25519 …
+# et ne transmet que la cible et le commit. À la main : coinchenet-deployer <api|web> <commit>.
 #
 #   api : image ghcr.io/…:sha-<commit> ; compose.yaml et Caddyfile lus dans le dépôt à ce commit,
 #         qui doit être sur master ; réglages COINCHE_* reçus de la CI sur l'entrée standard et
@@ -15,8 +15,9 @@ depot=felix-marchenay/coinchenet-core
 dossier=/opt/coinchenet
 versions_web_gardees=5
 
-cible=${1:-}
-commit=${SSH_ORIGINAL_COMMAND:-${2:-}}
+demande=${SSH_ORIGINAL_COMMAND:-"${1:-} ${2:-}"}
+cible=${demande%% *}
+commit=${demande#* }
 
 erreur() {
 	echo "coinchenet-deployer : $*" >&2

@@ -16,10 +16,49 @@ concurrency:
 
 env:
   GO_VERSION: "1.27.4"
+  NODE_VERSION: "22.22.1"
 
 jobs:
+  # Sur master, la comparaison part de la dernière CI réussie : un déploiement raté ou remplacé
+  # par un merge suivant est ainsi rattrapé.
+  changements:
+    name: Changements
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      serveur: ${{ steps.tri.outputs.serveur }}
+      web: ${{ steps.tri.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: tri
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base=$BASE_PR
+          if [ "$GITHUB_REF" = refs/heads/master ]; then
+            base=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --branch master --event push --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
+          fi
+          if [ -n "$base" ] && git merge-base --is-ancestor "$base" HEAD; then
+            fichiers=$(git diff --name-only "$base" HEAD)
+          else
+            fichiers=$(git ls-files)
+          fi
+          fichiers=$(printf '%s\n' "$fichiers" | grep -v '\.md$' || true)
+          contient() { if printf '%s\n' "$fichiers" | grep -q "$@"; then echo true; else echo false; fi; }
+          {
+            echo "serveur=$(contient -vE '^(web/.*)?$')"
+            echo "web=$(contient -E '^(web/|\.github/)')"
+          } | tee -a "$GITHUB_OUTPUT"
+
   lint:
     name: Analyse statique
+    needs: changements
+    if: needs.changements.outputs.serveur == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -32,6 +71,8 @@ jobs:
 
   tests:
     name: Tests
+    needs: changements
+    if: needs.changements.outputs.serveur == 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -67,9 +108,30 @@ jobs:
       - name: Simulation de 2000 parties entre bots
         run: go run ./cmd/coinchenet simuler -parties 2000 -graine 42
 
+  web:
+    name: Client web
+    needs: changements
+    if: needs.changements.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run qualite
+      - run: npm run build
+
+  # Publiée à chaque merge, même sans changement du serveur : le déploiement à la main prend celle du commit.
   image:
     name: Image Docker
-    needs: [lint, tests]
+    needs: [changements, lint, tests]
+    if: ${{ !failure() && !cancelled() && (github.event_name == 'push' || needs.changements.outputs.serveur == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -104,7 +166,10 @@ jobs:
 
   deploiement:
     name: Déploiement
-    needs: image
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [changements, image, web]
+    if: ${{ !failure() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
     uses: ./.github/workflows/deploiement.yml
+    with:
+      serveur: ${{ needs.changements.outputs.serveur == 'true' }}
+      web: ${{ needs.changements.outputs.web == 'true' }}
     secrets: inherit

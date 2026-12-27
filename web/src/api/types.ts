@@ -1,4 +1,4 @@
-// Types du protocole client ↔ serveur (docs/protocole.md du dépôt coinchenet-core).
+// Types du protocole client ↔ serveur (docs/protocole.md).
 
 export type Couleur = 'coeur' | 'carreau' | 'trefle' | 'pique'
 export type Valeur = '7' | '8' | '9' | '10' | 'V' | 'D' | 'R' | 'A'
