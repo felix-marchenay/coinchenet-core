@@ -1,5 +1,16 @@
 name: coinchenet
 
+x-node: &node
+  image: node:22.22.1-trixie-slim
+  user: "${UID:-1000}:${GID:-1000}"
+  working_dir: /app
+  volumes:
+    - ./web:/app
+  environment: &env-node
+    HOME: /tmp
+    npm_config_cache: /app/.cache/npm
+    npm_config_update_notifier: "false"
+
 services:
   postgres:
     image: postgres:18.7-alpine
@@ -44,6 +55,28 @@ services:
       COINCHE_LOG_FORMAT: texte
     ports:
       - "127.0.0.1:${COINCHE_PORT:-8080}:8080"
+
+  # Client web, rechargé à chaud : Vite relaie l'API et le WebSocket vers le serveur.
+  web:
+    <<: *node
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "${COINCHE_WEB_PORT:-5173}"]
+    depends_on:
+      serveur:
+        condition: service_healthy
+    environment:
+      <<: *env-node
+      COINCHE_API: ${COINCHE_API:-http://serveur:8080}
+    ports:
+      - "127.0.0.1:${COINCHE_WEB_PORT:-5173}:${COINCHE_WEB_PORT:-5173}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:${COINCHE_WEB_PORT:-5173}').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  outils-web:
+    <<: *node
+    profiles: ["outils"]
 
   # Outils de développement : `make test`, `make lint`… (aucun Go requis sur la machine hôte)
   outils:
