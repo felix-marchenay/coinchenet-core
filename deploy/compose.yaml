@@ -27,6 +27,8 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./web:/srv/web:ro
+      # Autres sites du serveur, déposés par leurs propres déploiements.
+      - /opt/sites:/etc/caddy/sites:ro
       - caddy-donnees:/data
       - caddy-config:/config
 
