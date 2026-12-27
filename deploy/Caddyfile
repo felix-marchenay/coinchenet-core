@@ -53,3 +53,6 @@
 		format json
 	}
 }
+
+# Autres sites du serveur, un fichier chacun.
+import /etc/caddy/sites/*.caddy
