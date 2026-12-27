@@ -207,3 +207,13 @@ export function pointsRelatifs(points: [number, number], moi: number): { nous: n
   const e = equipeDe(moi)
   return { nous: points[e], eux: points[1 - e] ?? 0 }
 }
+
+/** Position d'un message, même si un nouvel instantané a remplacé les objets du chat par des copies. */
+export function indexMessage(chat: MessageChat[], message: MessageChat | undefined): number {
+  if (!message) return -1
+  const index = chat.lastIndexOf(message)
+  if (index >= 0) return index
+  return chat.findLastIndex(
+    (m) => m.siege === message.siege && m.pseudo === message.pseudo && m.texte === message.texte && m.message === message.message,
+  )
+}
