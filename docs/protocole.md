@@ -136,7 +136,7 @@ Les messages de partie portent `table` (uuid) et `seq`, le numéro de l'événem
 | `partie.redistribution` | `{mene}` : tout le monde a passé, une nouvelle donne suit. |
 | `partie.carte` | `{siege, carte, belote?}`, où `belote` vaut `"belote"` ou `"rebelote"`. |
 | `partie.pli` | `{pli: {entame, cartes[{siege, carte}], gagnant}, points}` |
-| `partie.mene` | `{mene, resultat, scores}`. `resultat` contient : `contrat`, `preneur`, `multiplicateur`, `plis_gagnes`, `points_faits`, `belote`, `capot`, `reussi`, `points`. |
+| `partie.mene` | `{mene, resultat, scores}`. `resultat` contient : `contrat`, `preneur`, `multiplicateur`, `plis_gagnes`, `points_faits`, `belote`, `capot`, `reussi`, `points`, `encheres` (la suite des enchères de la mène). |
 | `partie.statut` | `{siege, statut, retour_avant?}`. Statuts possibles : `connecte`, `deconnecte`, `absent`, `bot`, `abandon`. |
 | `partie.chat` | `{siege, pseudo, texte}` ou `{siege, pseudo, message}` |
 | `partie.terminee` | `{gagnante, cause: "score"\|"forfait", scores, elo: [{joueur, avant, apres, delta}]}` |

@@ -58,6 +58,7 @@ export interface ResultatMene {
   capot?: Equipe
   reussi: boolean
   points: Scores
+  encheres?: Enchere[]
 }
 
 export interface Regles {

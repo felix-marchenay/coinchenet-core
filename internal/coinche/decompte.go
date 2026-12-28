@@ -10,16 +10,17 @@ const (
 )
 
 type ResultatMene struct {
-	Redistribuee   bool     `json:"redistribuee"`
-	Contrat        *Contrat `json:"contrat,omitempty"`
-	Preneur        Siege    `json:"preneur"`
-	Multiplicateur int      `json:"multiplicateur"`
-	PlisGagnes     [2]int   `json:"plis_gagnes"`
-	PointsFaits    [2]int   `json:"points_faits"`
-	Belote         *Equipe  `json:"belote,omitempty"`
-	Capot          *Equipe  `json:"capot,omitempty"`
-	Reussi         bool     `json:"reussi"`
-	Points         [2]int   `json:"points"`
+	Redistribuee   bool      `json:"redistribuee"`
+	Contrat        *Contrat  `json:"contrat,omitempty"`
+	Preneur        Siege     `json:"preneur"`
+	Multiplicateur int       `json:"multiplicateur"`
+	PlisGagnes     [2]int    `json:"plis_gagnes"`
+	PointsFaits    [2]int    `json:"points_faits"`
+	Belote         *Equipe   `json:"belote,omitempty"`
+	Capot          *Equipe   `json:"capot,omitempty"`
+	Reussi         bool      `json:"reussi"`
+	Points         [2]int    `json:"points"`
+	Encheres       []Enchere `json:"encheres,omitempty"`
 }
 
 // Decompter calcule les points marqués par chaque équipe à la fin d'une mène jouée.
@@ -30,6 +31,7 @@ func Decompter(d Decompte, m *Mene) ResultatMene {
 		Contrat:        &contrat,
 		Preneur:        m.Preneur,
 		Multiplicateur: m.Multiplicateur,
+		Encheres:       m.Encheres,
 	}
 
 	for i, pli := range m.Plis {

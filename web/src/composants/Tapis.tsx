@@ -21,6 +21,8 @@ export interface InfosPlace {
   enchere?: Enchere
   belote?: 'belote' | 'rebelote'
   nbCartes?: number
+  /** Plis ramassés par son équipe, pour le joueur qui en tient le tas. */
+  plis?: number
   /** Main visible (replay). */
   main?: TCarte[]
   moi?: boolean
@@ -47,6 +49,19 @@ function inclinaison(carte: string): number {
   let h = 0
   for (const c of carte) h = (h * 31 + c.charCodeAt(0)) % 997
   return (h % 13) - 6
+}
+
+function TasDePlis({ nombre }: { nombre: number }) {
+  const libelle = `${nombre} pli${nombre > 1 ? 's' : ''} pour son équipe`
+  return (
+    <span className="tas-plis" role="img" aria-label={libelle} title={libelle}>
+      {Array.from({ length: nombre }, (_, i) => (
+        <span key={i} className="tas-plis__pli" />
+      ))}
+      {nombre === 0 && <span className="tas-plis__pli tas-plis__pli--vide" />}
+      <strong>{nombre}</strong>
+    </span>
+  )
 }
 
 function Place({ siege, infos }: { siege: number; infos: InfosPlace }) {
@@ -89,6 +104,7 @@ function Place({ siege, infos }: { siege: number; infos: InfosPlace }) {
               {retour !== undefined && ` · forfait dans ${duree(retour)}`}
             </span>
           )}
+          {infos.plis !== undefined && <TasDePlis nombre={infos.plis} />}
         </div>
       </div>
       {restant !== undefined && (

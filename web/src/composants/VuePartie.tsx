@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import type { Carte as TCarte, DonneesEnchere, Enchere, EtatTable, MessageChat, VueMene } from '../api/types'
+import type { Carte as TCarte, DonneesEnchere, Enchere, EtatTable, MessageChat, ResultatMene, VueMene } from '../api/types'
 import { texteChat, TYPES_TABLE } from '../jeu/libelles'
 import type { EtatPartie } from '../jeu/partie'
 import { equipeDe, siegesEquipe, SIEGES } from '../jeu/sieges'
@@ -11,6 +11,7 @@ import { Chat } from './Chat'
 import { Confettis, NombreAnime } from './Effets'
 import { MaMain } from './MaMain'
 import { Modale } from './Modale'
+import { ModaleMene } from './ModaleMene'
 import { PanneauEncheres } from './PanneauEncheres'
 import { Scores } from './Scores'
 import { LibelleContrat, Symbole } from './Symbole'
@@ -272,6 +273,7 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
   const envoyer = useStore((s) => s.envoyer)
   const [abandon, setAbandon] = useState(false)
   const [dernierPliOuvert, setDernierPliOuvert] = useState(false)
+  const [detail, setDetail] = useState<{ numero: number; resultat: ResultatMene }>()
   const [panneauOuvert, setPanneauOuvert] = useState(false)
   const maintenant = useMaintenant(500)
 
@@ -294,6 +296,11 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
   const monTour = enCours && !pli.pause && mene?.tour === moi && mene.phase !== 'terminee'
   const restant = monTour ? secondesRestantes(table.echeance, maintenant, table.options.delai_action) : undefined
 
+  // Le pli affiché au centre ne rejoint le tas qu'une fois ramassé.
+  const plisRamasses = mene?.plis.slice(0, pli.pause && !pli.ramasse ? -1 : undefined) ?? []
+  // Un seul joueur par équipe tient le tas : moi, et l'adversaire de droite.
+  const tientLeTas = (s: number) => s === moi || s === (moi + 3) % 4
+
   const places: (InfosPlace | null)[] = SIEGES.map((s) => {
     const o = table.sieges[s]
     if (!o) return null
@@ -312,6 +319,10 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
       enchere: mene?.phase === 'encheres' ? derniereEnchere(mene.encheres, s) : undefined,
       belote,
       nbCartes: mene?.nb_cartes[s],
+      plis:
+        mene && mene.phase !== 'encheres' && tientLeTas(s)
+          ? plisRamasses.filter((p) => equipeDe(p.gagnant) === equipeDe(s)).length
+          : undefined,
       moi: s === moi,
     }
   })
@@ -474,6 +485,7 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
             historique={jeu.historique}
             equipe={equipeDe(moi)}
             noms={noms}
+            onDetail={(numero, resultat) => setDetail({ numero, resultat })}
           />
         )}
         <Chat
@@ -501,6 +513,14 @@ export function VuePartie({ partie }: { partie: EtatPartie }) {
 
       {table.statut === 'terminee' && !pli.pause && <FinDePartie table={table} />}
       {dernierPliOuvert && <ModaleDernierPli table={table} onFermer={() => setDernierPliOuvert(false)} />}
+      {detail && (
+        <ModaleMene
+          {...detail}
+          equipe={equipeDe(moi)}
+          noms={SIEGES.map((s) => nomDe(table, s))}
+          onFermer={() => setDetail(undefined)}
+        />
+      )}
       {abandon && (
         <Modale
           titre="Abandonner la partie ?"
