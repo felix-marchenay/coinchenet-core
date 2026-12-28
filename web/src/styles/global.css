@@ -1520,7 +1520,7 @@ button.carte:disabled {
   border-radius: var(--rayon-petit);
   background: rgba(8, 12, 18, 0.75);
   color: var(--texte);
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-weight: 700;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
   animation: pop 0.4s var(--ressort);
@@ -1529,7 +1529,7 @@ button.carte:disabled {
 .tapis__annonce .discret {
   color: var(--discret);
   font-weight: 500;
-  font-size: 0.9rem;
+  font-size: 1.05rem;
 }
 
 .tapis__encheres {
@@ -1815,7 +1815,7 @@ button.carte:disabled {
 
 .place__pseudo {
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 1.15rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1824,7 +1824,7 @@ button.carte:disabled {
 .place .discret {
   color: var(--discret);
   font-family: var(--police);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
 }
 
 .place__details {
@@ -1832,7 +1832,7 @@ button.carte:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   color: var(--discret);
 }
 
@@ -1842,6 +1842,37 @@ button.carte:disabled {
 
 .place__elo {
   color: var(--or);
+}
+
+/* Un petit dos de carte par pli ramassé, en tas. */
+.tas-plis {
+  display: inline-flex;
+  align-items: center;
+  color: var(--texte);
+}
+
+.tas-plis__pli {
+  width: 0.75rem;
+  height: 1.05rem;
+  border: 1px solid var(--trait);
+  border-radius: 2px;
+  background: #a32638;
+  box-shadow: inset 0 0 0 1px var(--creme);
+  animation: pop 0.4s var(--ressort);
+}
+
+.tas-plis__pli--vide {
+  border: 1px dashed var(--discret);
+  background: none;
+  box-shadow: none;
+}
+
+.tas-plis__pli + .tas-plis__pli {
+  margin-left: -0.3rem;
+}
+
+.tas-plis__pli + strong {
+  margin-left: 0.3rem;
 }
 
 /* Chrono et jauge sont hors flux : le tour qui passe ne doit pas redimensionner les places. */
@@ -1945,7 +1976,7 @@ button.carte:disabled {
 
 .bulle {
   position: absolute;
-  top: -1.1rem;
+  top: -1.6rem;
   right: -0.7rem;
   z-index: 4;
   padding: 0.15rem 0.6rem;
@@ -1954,7 +1985,7 @@ button.carte:disabled {
   background: var(--creme);
   color: var(--noir-carte);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.2rem;
   box-shadow: 0 3px 0 var(--trait);
   white-space: nowrap;
   --rouge-symbole: var(--rouge-carte);
@@ -2121,11 +2152,19 @@ button.carte:disabled {
   min-height: 12rem;
 }
 
+.partie__cote .jeton {
+  font-size: 0.9rem;
+}
+
+.partie .place__details .badge {
+  font-size: 0.88rem;
+}
+
 .partie__bandeau {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 600;
 }
 
@@ -2152,7 +2191,7 @@ button.carte:disabled {
   border-radius: 6px;
   background: var(--or);
   color: var(--or-texte);
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   font-weight: 700;
   white-space: nowrap;
   box-shadow:
@@ -2416,7 +2455,7 @@ button.carte:disabled {
 
 .resultat-mene h3 {
   text-shadow: none;
-  font-size: 1.3rem;
+  font-size: 1.45rem;
   padding-right: 3rem;
 }
 
@@ -2466,7 +2505,7 @@ button.carte:disabled {
 }
 
 .resultat-mene th {
-  font-size: 1rem;
+  font-size: 1.1rem;
 }
 
 .resultat-mene th,
@@ -2504,7 +2543,7 @@ button.carte:disabled {
 
 .resultat-mene p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 .resultat-mene__melange {
@@ -2615,11 +2654,86 @@ button.carte:disabled {
 }
 
 .liste-plis__carte small {
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* --- Détail d'une mène --- */
+
+.detail-mene p {
+  margin: 0;
+}
+
+.detail-mene h3 {
+  margin: 1rem 0 0.3rem;
+}
+
+.detail-mene__contrat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.detail-mene table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-mene th,
+.detail-mene td {
+  padding: 0.25rem 0.4rem;
+}
+
+.detail-mene__annonces {
+  table-layout: fixed;
+  text-align: center;
+}
+
+.detail-mene__annonces th {
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail-mene__annonces td {
+  border-top: 1px solid var(--bordure);
+}
+
+.detail-mene__annonce {
+  font-weight: 700;
+}
+
+.detail-mene__passe {
+  color: var(--discret);
+}
+
+.detail-mene__coinche,
+.detail-mene__surcoinche {
+  color: var(--negatif);
+  font-weight: 700;
+}
+
+.detail-mene__points :is(th, td):not(:first-child) {
+  width: 5rem;
+  text-align: right;
+}
+
+.detail-mene__points tbody + tbody tr:first-child td,
+.detail-mene__points tfoot td {
+  border-top: 2px solid var(--bordure);
+}
+
+.detail-mene__points tfoot {
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
 /* --- Panneaux latéraux --- */
@@ -2670,7 +2784,7 @@ button.carte:disabled {
 }
 
 .scores__nom {
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--discret);
@@ -2729,7 +2843,7 @@ button.carte:disabled {
 }
 
 .scores__joueurs {
-  font-size: 0.75rem;
+  font-size: 0.88rem;
   color: var(--discret);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2738,7 +2852,7 @@ button.carte:disabled {
 
 .scores__objectif {
   text-align: center;
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: var(--discret);
 }
 
@@ -2750,7 +2864,7 @@ button.carte:disabled {
 
 .scores__historique {
   width: 100%;
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2759,7 +2873,7 @@ button.carte:disabled {
   top: 0;
   text-align: left;
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--discret);
@@ -2785,7 +2899,33 @@ button.carte:disabled {
   background: rgba(255, 255, 255, 0.03);
 }
 
-.scores__chute td:nth-child(2) {
+.scores__ligne {
+  cursor: pointer;
+}
+
+.scores__ligne:hover {
+  background: var(--fond-relief);
+}
+
+.scores__detail {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.scores__detail::after {
+  content: '›';
+  display: inline-block;
+  margin-left: 0.4rem;
+  color: var(--or);
+  font-weight: 700;
+}
+
+.scores__chute .scores__detail {
   text-decoration: line-through;
   text-decoration-color: var(--negatif);
   text-decoration-thickness: 2px;
@@ -2803,7 +2943,7 @@ button.carte:disabled {
   max-height: 16rem;
   min-height: 5rem;
   overflow-y: auto;
-  font-size: 0.9rem;
+  font-size: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -3940,7 +4080,7 @@ button.carte:disabled {
   }
 
   .mini-scores__equipe small {
-    font-size: 0.6rem;
+    font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--discret);
@@ -3948,20 +4088,20 @@ button.carte:disabled {
 
   .mini-scores__equipe strong {
     font-family: var(--police-pixel);
-    font-size: 1.45rem;
+    font-size: 1.55rem;
     font-variant-numeric: tabular-nums;
     text-shadow: 0 2px 0 var(--trait);
   }
 
   .mini-scores__objectif {
     align-self: flex-end;
-    font-size: 0.7rem;
+    font-size: 0.82rem;
     color: var(--discret);
     white-space: nowrap;
   }
 
   .partie__bandeau .lien-bouton {
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     white-space: nowrap;
   }
 
@@ -4013,7 +4153,7 @@ button.carte:disabled {
     border-radius: 6px;
     background: var(--fond-relief);
     color: var(--texte);
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4088,7 +4228,7 @@ button.carte:disabled {
   }
 
   .partie .place__pseudo {
-    font-size: 0.78rem;
+    font-size: 0.88rem;
     line-height: 1.25;
   }
 
@@ -4098,13 +4238,13 @@ button.carte:disabled {
 
   .partie .place__details {
     gap: 0.2rem;
-    font-size: 0.66rem;
+    font-size: 0.78rem;
     line-height: 1.2;
   }
 
   .partie .place__details .badge {
     padding: 0 0.25rem;
-    font-size: 0.6rem;
+    font-size: 0.72rem;
   }
 
   .partie .place__dos {
@@ -4128,7 +4268,7 @@ button.carte:disabled {
   /* Les annonces passent sous les joueurs du haut pour rester sur le tapis. */
   .partie .tapis__place:not(.tapis__place--bas) .bulle {
     top: auto;
-    bottom: -1.3rem;
+    bottom: -1.7rem;
     right: 0.2rem;
   }
 
@@ -4140,7 +4280,7 @@ button.carte:disabled {
 
   .partie .bulle {
     padding: 0.05rem 0.45rem;
-    font-size: 0.85rem;
+    font-size: 1rem;
   }
 
   .partie .tapis__centre {
@@ -4151,7 +4291,7 @@ button.carte:disabled {
 
   .partie .tapis__annonce {
     padding: 0.1rem 0.7rem;
-    font-size: 0.9rem;
+    font-size: 1rem;
   }
 
   .partie .pli {
@@ -4189,7 +4329,7 @@ button.carte:disabled {
     min-width: 2.65rem;
     height: 2.3rem;
     padding: 0 0.4rem;
-    font-size: 0.95rem;
+    font-size: 1.05rem;
   }
 
   .partie .jeton-enchere--atout {
@@ -4198,12 +4338,12 @@ button.carte:disabled {
 
   .partie .encheres .bouton {
     padding: 0.4rem 0.8rem;
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
   .partie .partie__a-vous {
     padding: 0.15rem 0.8rem;
-    font-size: 0.95rem;
+    font-size: 1.05rem;
   }
 
   /* À droite, pour ne pas masquer ma place en bas à gauche du tapis. */
@@ -4216,7 +4356,7 @@ button.carte:disabled {
   }
 
   .partie .resultat-mene h3 {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     margin-bottom: 0.3rem;
   }
 
@@ -4399,6 +4539,65 @@ button.carte:disabled {
     padding: 0.75rem;
   }
 
+  /* Annonces et points côte à côte, pour tenir sans défiler. */
+  body:has(.partie) .detail-mene {
+    position: relative;
+    width: min(46rem, 100%);
+  }
+
+  .detail-mene .modale__titre {
+    margin-bottom: 0.2rem;
+    font-size: 1.2rem;
+  }
+
+  .detail-mene .modale__actions {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.8rem;
+    margin: 0 !important;
+  }
+
+  .detail-mene__contrat {
+    font-size: 1.05rem;
+  }
+
+  .detail-mene__colonnes {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 1.2rem;
+  }
+
+  .detail-mene__colonnes > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  .detail-mene h3 {
+    margin-top: 0.4rem;
+    font-size: 1rem;
+  }
+
+  .detail-mene table {
+    font-size: 0.92rem;
+    line-height: 1.3;
+  }
+
+  .detail-mene th,
+  .detail-mene td {
+    padding: 0.12rem 0.2rem;
+  }
+
+  .detail-mene__annonces th {
+    font-size: 0.8rem;
+  }
+
+  .detail-mene__points :is(th, td):not(:first-child) {
+    width: 3.2rem;
+  }
+
+  .detail-mene__points tfoot {
+    font-size: 1.05rem;
+  }
+
   body:has(.partie) .modale__actions {
     margin-top: 0.8rem;
   }
@@ -4441,7 +4640,7 @@ button.carte:disabled {
   }
 
   .partie .tapis {
-    grid-template-columns: 7.5rem minmax(0, 1fr) 7.5rem;
+    grid-template-columns: 8.2rem minmax(0, 1fr) 8.2rem;
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
       '. haut .'
@@ -4456,7 +4655,7 @@ button.carte:disabled {
   }
 
   .partie .tapis__place--haut .place {
-    width: 11rem;
+    width: 12rem;
   }
 
   .partie .tapis__place--gauche,
@@ -4490,7 +4689,17 @@ button.carte:disabled {
     position: absolute;
     left: 0.7rem;
     top: 3rem;
-    font-size: 0.8rem;
+    /* S'arrête avant la place du haut. */
+    max-width: calc(50% - 7.1rem);
+    padding: 0.1rem 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.92rem;
+  }
+
+  .partie .tapis__annonce .discret {
+    font-size: 0.85rem;
   }
 
   .partie .pli {
@@ -4519,12 +4728,12 @@ button.carte:disabled {
     min-width: 2.3rem;
     height: 2rem;
     padding: 0 0.3rem;
-    font-size: 0.9rem;
+    font-size: 1rem;
   }
 
   .partie .encheres .bouton {
     padding: 0.25rem 0.7rem;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
   }
 
   .partie .resultat-mene {
@@ -4563,8 +4772,8 @@ button.carte:disabled {
     right: 0.7rem;
     bottom: 0.7rem;
     width: 7.5rem;
-    padding: 0.2rem 0.3rem;
-    font-size: 0.85rem;
+    padding: 0.2rem 0.1rem;
+    font-size: 0.87rem;
     text-align: center;
   }
 
@@ -4575,7 +4784,7 @@ button.carte:disabled {
 
   /* Noms entiers, sur deux lignes au besoin ; l'avatar signale déjà les bots. */
   .partie .place__pseudo {
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     line-height: 1.15;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -4586,6 +4795,16 @@ button.carte:disabled {
 
   .partie .place__details .badge--bot {
     display: none;
+  }
+
+  /* Pas la place pour l'ELO et le tas de plis. */
+  .partie .place__details:has(.tas-plis) .place__elo {
+    display: none;
+  }
+
+  .tas-plis__pli {
+    width: 0.6rem;
+    height: 0.85rem;
   }
 
   /* Panneau qui entre par la droite, sur toute la hauteur. */

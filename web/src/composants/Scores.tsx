@@ -10,6 +10,8 @@ interface Props {
   /** Mon équipe, pour afficher « Nous / Eux » ; sinon A / B. */
   equipe?: 0 | 1
   noms: [string, string]
+  /** Numéro affiché et résultat de la mène choisie. */
+  onDetail: (numero: number, resultat: ResultatMene) => void
 }
 
 function preneur(e: 0 | 1, equipe?: 0 | 1): string {
@@ -17,7 +19,7 @@ function preneur(e: 0 | 1, equipe?: 0 | 1): string {
   return e === equipe ? 'nous' : 'eux'
 }
 
-export function Scores({ scores, objectif, historique, equipe, noms }: Props) {
+export function Scores({ scores, objectif, historique, equipe, noms, onDetail }: Props) {
   const ordre: (0 | 1)[] = equipe === 1 ? [1, 0] : [0, 1]
   const etiquettes = equipe === undefined ? ['Équipe A', 'Équipe B'] : ['Nous', 'Eux']
   const menes = historique.filter((r) => !r.redistribuee)
@@ -58,12 +60,15 @@ export function Scores({ scores, objectif, historique, equipe, noms }: Props) {
             </thead>
             <tbody>
               {menes.map((r, i) => (
-                <tr key={i} className={`scores__ligne ${r.reussi ? '' : 'scores__chute'}`}>
+                <tr key={i} className={`scores__ligne ${r.reussi ? '' : 'scores__chute'}`} onClick={() => onDetail(i + 1, r)}>
                   <td>{i + 1}</td>
                   <td>
-                    {r.contrat ? libelleContrat(r.contrat, r.multiplicateur) : '–'}
-                    <small> {preneur(equipeDe(r.preneur), equipe)}</small>
-                    {r.capot !== undefined && <small> · capot</small>}
+                    {/* Le clic remonte à la ligne ; le bouton la rend accessible au clavier. */}
+                    <button type="button" className="scores__detail" title="Voir le détail de la mène">
+                      {r.contrat ? libelleContrat(r.contrat, r.multiplicateur) : '–'}
+                      <small> {preneur(equipeDe(r.preneur), equipe)}</small>
+                      {r.capot !== undefined && <small> · capot</small>}
+                    </button>
                   </td>
                   <td>{r.points[ordre[0]!]}</td>
                   <td>{r.points[ordre[1]!]}</td>
