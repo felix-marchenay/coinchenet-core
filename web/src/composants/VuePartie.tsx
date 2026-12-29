@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { Carte as TCarte, DonneesEnchere, Enchere, EtatTable, MessageChat, ResultatMene, VueMene } from '../api/types'
 import { texteChat, TYPES_TABLE } from '../jeu/libelles'
-import type { EtatPartie } from '../jeu/partie'
+import { indexMessage, type EtatPartie } from '../jeu/partie'
 import { equipeDe, siegesEquipe, SIEGES } from '../jeu/sieges'
 import { useStore } from '../store/store'
 import { secondesRestantes, useMaintenant } from '../outils/temps'
@@ -91,7 +91,7 @@ function derniereEnchere(encheres: Enchere[], siege: number): Enchere | undefine
 function useNonLus(chat: MessageChat[], ouvert: boolean, moi: number) {
   const [dernierLu, setDernierLu] = useState(chat[chat.length - 1])
   // Le chat est tronqué au-delà d'une limite : on repère le dernier message lu, pas un nombre.
-  const index = dernierLu ? chat.lastIndexOf(dernierLu) : -1
+  const index = indexMessage(chat, dernierLu)
   const nonLus = ouvert || (dernierLu && index < 0) ? [] : chat.slice(index + 1).filter((m) => m.siege !== moi)
   return [nonLus, () => setDernierLu(chat[chat.length - 1])] as const
 }

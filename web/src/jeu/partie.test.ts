@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EtatTable, MessagePartie } from '../api/types'
-import { appliquerMessage, dernierPli, type EtatPartie } from './partie'
+import { appliquerMessage, dernierPli, indexMessage, type EtatPartie } from './partie'
 
 const T = 'table-1'
 
@@ -140,5 +140,18 @@ describe('appliquerMessage', () => {
       data: { table: T, seq: 1, siege: 2, statut: 'deconnecte', retour_avant: '2026-01-01T00:03:00Z' },
     })!
     expect(e.table.sieges[2]).toMatchObject({ statut: 'deconnecte', retour_avant: '2026-01-01T00:03:00Z' })
+  })
+})
+
+describe('indexMessage', () => {
+  it('retrouve le dernier message lu après un nouvel instantané', () => {
+    const chat = [
+      { siege: 0 as const, pseudo: 'J0', texte: 'salut' },
+      { siege: 1 as const, pseudo: 'J1', message: 'gg' },
+    ]
+    const recu = [...chat.map((m) => ({ ...m })), { siege: 1 as const, pseudo: 'J1', texte: 'arrivé pendant la coupure' }]
+    expect(indexMessage(recu, chat[1])).toBe(1)
+    expect(indexMessage(recu, { siege: 2, pseudo: 'J2', texte: 'tronqué' })).toBe(-1)
+    expect(indexMessage(recu, undefined)).toBe(-1)
   })
 })
